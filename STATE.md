@@ -1,9 +1,14 @@
 # उधार खाता (UDHAAR-KHATA) — STATE
 
-**Current version:** v2.0.3 (2026-12-24)
+**Current version:** v2.0.4 (2026-12-24)
 **Live:** GitHub Pages → `index.html` (APK: apk-factory WebView isi URL ko kholta hai)
 
 ## Version history
+- **v2.0.4** (2026-12-24) — user report: WhatsApp par hote hue bhi grahak ke liye WhatsApp "This person isn't on WhatsApp… Invite / SMS" dikhata hai (Golu Patil)
+  - Saare WhatsApp bhejne (reminder, entry, statement, sabko reminder, apni pending list) ek hi jagah `openWA()`: number hamesha saaf karke 91 + 10 ank (+91, space, dash hata ke)
+  - Phone me WhatsApp aur WhatsApp Business dono hon to poochta hai kis se bhejna (yaad rakhta hai, ⚙ "WhatsApp app" se badlo); ek hi ho to seedha wahi. Chuna hua app `intent://send?phone=91…#Intent;scheme=whatsapp;package=com.whatsapp(.w4b)` se khulta hai, app na mile to wa.me
+  - Naye APK me apk-factory `ANVApps.has(pkg)` (manifest <queries> com.whatsapp, com.whatsapp.w4b) se pata chalta hai kaunsa app hai; purane APK / Chrome me ⚙ me app chuno to wahi khulta hai, warna wa.me pehle jaisa
+  - Agar dono app me bhi "isn't on WhatsApp" aaye to app me saved number aur grahak ka WhatsApp number alag hai
 - **v2.0.3** (2026-12-24) — user requests (4 badlav ek saath)
   - Home par "📋 Send pending list to my WhatsApp": jin grahakon par udhaar baaki hai unki list (badi rakam pehle, kab se baaki, number) + kul grahak + kul baaki, apne WhatsApp number par (wa.me/91…). Pehli baar number poochta hai, ⚙ Settings me "My WhatsApp number" se badlo (DB.myMob)
   - Saare app options / labels / toasts English me (mahine, "Today / Yesterday / N days ago", report, CSV header bhi). Grahak ko jaane wale WhatsApp/SMS sandesh aur statement abhi Hindi me hi (user kahe to English)
