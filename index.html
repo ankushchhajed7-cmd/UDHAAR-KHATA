@@ -60,6 +60,8 @@ select.inp{padding:0 10px;font-size:15px}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--ink2)}
 label.f small{font-weight:400;color:var(--muted)}
 .abk{padding:12px;margin:10px 0;display:flex;flex-direction:column;gap:8px;border-radius:14px;background:var(--mirror);border:1px solid rgba(0,0,0,.08)}.chk{display:flex;align-items:center;gap:8px;font-size:15px}.chk input{width:20px;height:20px;accent-color:#B8891F}
+.twobtn{display:grid;grid-template-columns:1fr 1fr;gap:8px}.twobtn .btn{font-size:14px;padding-left:6px;padding-right:6px}
+.pdrow{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid rgba(0,0,0,.08);cursor:pointer}.pdn{color:var(--muted);min-width:24px}.pdchk{width:22px;height:22px;accent-color:#B8891F;flex:none}.pdtick{display:flex;align-items:center;gap:8px}#pdSend:disabled{opacity:.5}
 .banner{border-radius:14px;padding:10px 12px;font-size:14px;font-weight:600;display:flex;gap:10px;align-items:center;cursor:pointer}
 .banner.warn{background:#FBF0D6;color:#7A5A10;border:1px solid #EBD39A}
 .banner.info{background:#fff;border:1px solid var(--gold);color:var(--ink)}
@@ -160,7 +162,7 @@ label.f small{font-weight:400;color:var(--muted)}
       <button class="iconbtn" onclick="go('#/settings')" title="Settings">⚙️</button>
     </div>
     <div class="sumrow">
-      <div class="sumbox"><div class="lbl">You will get</div><div class="num give" id="sGet">₹0</div></div>
+      <div class="sumbox" onclick="openPending()" style="cursor:pointer"><div class="lbl">You will get</div><div class="num give" id="sGet">₹0</div></div>
       <div class="sumbox"><div class="lbl">You will give</div><div class="num get" id="sGive">₹0</div></div>
     </div>
     <div class="sumlinks">
@@ -169,7 +171,8 @@ label.f small{font-weight:400;color:var(--muted)}
     </div>
   </div>
   <main class="page">
-    <button class="btn gold full" onclick="sendMyList()">📋 Send pending list to my WhatsApp</button>
+    <button class="btn gold full" onclick="openPending()">📋 Pending list (who owes me)</button>
+    <div class="twobtn"><button class="btn light" onclick="sendMyList()">💬 List to my WhatsApp</button><button class="btn light" onclick="pendingPDF()">📄 Pending PDF</button></div>
     <div class="seg">
       <button id="tabC" class="on" onclick="setKind('c')">Customers</button>
       <button id="tabS" onclick="setKind('s')">Suppliers</button>
@@ -336,6 +339,23 @@ label.f small{font-weight:400;color:var(--muted)}
   <p class="small muted" style="margin:0">Enter your WhatsApp number once. After that the button sends the list straight to it. You can change it later in ⚙ Settings.</p>
   <label class="f">My WhatsApp number <input class="inp" id="myMobIn" type="tel" inputmode="numeric" placeholder="10 digits"></label>
   <button class="btn dark full" onclick="saveMyMob()">✔ Save and send list</button>
+</div></div>
+
+<div class="sheet hidden" id="shPend"><div class="box">
+  <h3>📋 Pending udhaar<button onclick="closeSheet('shPend')">×</button></h3>
+  <div class="small" id="pdHead"></div>
+  <div class="pdtick hidden" id="pdTick"><span class="small muted grow">Tick customers to send them a WhatsApp reminder</span><button class="pill-dark" onclick="pdAll()">Select all</button></div>
+  <div id="pdList"></div>
+  <button class="btn getbtn full" id="pdSend" onclick="startReminders()">💬 Send reminder to ticked (0)</button>
+  <div class="twobtn" id="pdBtns"><button class="btn gold" onclick="pendingPDF()">📄 PDF</button><button class="btn dark" onclick="sendMyList()">💬 My WhatsApp</button></div>
+  <button class="btn light full" onclick="closeSheet('shPend')">Close</button>
+</div></div>
+
+<div class="sheet hidden" id="shQueue"><div class="box">
+  <h3>💬 Reminders<button onclick="stopReminders()">×</button></h3>
+  <div id="qTxt"></div>
+  <button class="btn getbtn full" onclick="nextReminder()">💬 Send now</button>
+  <div class="twobtn"><button class="btn light" onclick="skipReminder()">⏭ Ignore, next</button><button class="btn light" onclick="stopReminders()">■ Stop all</button></div>
 </div></div>
 
 <div class="sheet hidden" id="shWaPick"><div class="box">
@@ -746,6 +766,93 @@ function importBackup(inp){const f=inp.files[0];inp.value='';if(!f)return;const 
     DB=Object.assign(blank(),d);save();for(const k in photos)await photoPut(k,photos[k]);toast('📥 Backup restored');go('#/');
   };rd.readAsText(f)}
 
+/* ---------- बाकी उधार: लिस्ट, रोज़ पहली बार खुलने पर, PDF ---------- */
+function pendingArr(){return DB.parties.filter(p=>p.kind==='c'&&bal(p)>0).sort((a,b)=>bal(b)-bal(a))}
+function openPending(){const arr=pendingArr(),tot=arr.reduce((s,p)=>s+bal(p),0);
+  $('pdHead').innerHTML=arr.length?`<b>${arr.length}</b> customer${arr.length>1?'s':''} · Total pending <b class="give">${rupee(tot)}</b>`:'No customer has pending udhaar 🎉';
+  $('pdList').innerHTML=arr.map((p,i)=>{const ps=pendingSince(p);return `<div class="pdrow" onclick="closeSheet('shPend');go('#/p/${p.id}')">
+    <input type="checkbox" class="pdchk" data-id="${p.id}" onclick="event.stopPropagation();pdCount()" ${p.mobile?'':'disabled'}><span class="pdn">${i+1}.</span><span class="grow"><b>${esc(p.name)}</b><br><small class="muted">${ps?'since '+dShow(ps)+' · '+ago(ps):''}${p.mobile?' · '+p.mobile:' · No number'}</small></span>
+    <b class="give">${rupee(bal(p))}</b></div>`}).join('');
+  $('pdBtns').classList.toggle('hidden',!arr.length);$('pdTick').classList.toggle('hidden',!arr.length);pdCount();
+  $('shPend').classList.remove('hidden')}
+/* टिक किए ग्राहकों को एक-एक करके WhatsApp reminder: WhatsApp खुलता है, आप Send दबाते हैं, वापस आते ही अगला */
+let rq=[],rqTotal=0,rqTimer=null,rqAway=false,rqSent=0,rqSkip=0;
+function rqDone(){toast(`✔ Reminders done: ${rqSent} sent${rqSkip?`, ${rqSkip} skipped`:''}`);rqTotal=0;rqSent=0;rqSkip=0}
+function pdCount(){const n=document.querySelectorAll('.pdchk:checked').length;$('pdSend').textContent=`💬 Send reminder to ticked (${n})`;$('pdSend').disabled=!n}
+function pdAll(){const cs=[...document.querySelectorAll('.pdchk:not([disabled])')];const on=cs.some(c=>!c.checked);cs.forEach(c=>c.checked=on);pdCount()}
+function startReminders(){const ids=[...document.querySelectorAll('.pdchk:checked')].map(c=>+c.dataset.id);if(!ids.length)return toast('Tick customers first');
+  rq=ids;rqTotal=ids.length;rqSent=0;rqSkip=0;closeSheet('shPend');nextReminder()}
+function nextReminder(){clearTimeout(rqTimer);closeSheet('shQueue');rqAway=false;
+  while(rq.length){const p=P(rq.shift());if(p&&p.mobile){rqSent++;sendWA(p,remindText(p));return}}
+  if(rqTotal)rqDone()}
+function queueOnReturn(){clearTimeout(rqTimer);
+  if(!rq.length){if(rqTotal)rqDone();return}
+  const p=P(rq[0]);$('qTxt').innerHTML=`Next: <b>${esc(p.name)}</b> · ${rupee(bal(p))}<br><small class="muted">${rqTotal-rq.length+1} of ${rqTotal}${/\bwv\b/.test(navigator.userAgent)?' · opens by itself in 3 sec':''}</small>`;
+  $('shQueue').classList.remove('hidden');if(/\bwv\b/.test(navigator.userAgent))rqTimer=setTimeout(nextReminder,3000)}
+function skipReminder(){clearTimeout(rqTimer);if(rq.length){rq.shift();rqSkip++}closeSheet('shQueue');queueOnReturn()}
+function stopReminders(){clearTimeout(rqTimer);const left=rq.length;rq=[];rqTotal=0;rqSent=0;rqSkip=0;closeSheet('shQueue');toast(left?`Stopped, ${left} not sent`:'Stopped')}
+const PD_KEY='uk_pend_day';
+function dailyPending(){if(!$('lock').classList.contains('hidden'))return;
+  const t=today();if(localStorage.getItem(PD_KEY)===t)return;localStorage.setItem(PD_KEY,t);
+  if(pendingArr().length)openPending()}
+function pdfBytes(pages,W,H){ /* pages: JPEG bytes (Uint8Array) of W×H px → A4 PDF */
+  const enc={encode:t=>{const u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i)&255;return u}},parts=[],offs=[];let len=0;
+  const add=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+  const obj=(n,body,stream)=>{offs[n]=len;add(`${n} 0 obj\n${body}\n`);if(stream){add('stream\n');add(stream);add('\nendstream\n')}add('endobj\n')};
+  add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const pw=595.28,ph=841.89,n=pages.length,kids=[];for(let i=0;i<n;i++)kids.push(`${3+i*3} 0 R`);
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${n} >>`);
+  pages.forEach((jpg,i)=>{const p=3+i*3,c=p+1,im=p+2,cs=enc.encode(`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`);
+    obj(p,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${c} 0 R >>`);
+    obj(c,`<< /Length ${cs.length} >>`,cs);
+    obj(im,`<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>`,jpg)});
+  const total=3+n*3,xref=len;let x=`xref\n0 ${total}\n0000000000 65535 f \n`;
+  for(let i=1;i<total;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  add(x+`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  const out=new Uint8Array(len);let o=0;parts.forEach(b=>{out.set(b,o);o+=b.length});return out}
+function b64ToBytes(s){const bin=atob(s);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
+function bytesToB64(u){let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+function fitText(c,t,w){t=String(t||'');if(c.measureText(t).width<=w)return t;while(t.length>1&&c.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'}
+function pendingPages(){ /* हर page एक canvas: A4, 150 dpi */
+  const arr=pendingArr(),tot=arr.reduce((s,p)=>s+bal(p),0),W=1240,H=1754,M=70,RH=48,TOP=360,PER=Math.floor((H-TOP-210)/RH);
+  const np=Math.max(1,Math.ceil(arr.length/PER)),F="'Baloo 2',sans-serif",out=[];
+  const X={n:M+14,name:M+80,mob:M+560,since:M+800,amt:W-M-16};
+  for(let pg=0;pg<np;pg++){const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+    c.fillStyle='#FFFFFF';c.fillRect(0,0,W,H);
+    const g=c.createLinearGradient(0,0,W,0);['#8C6A1C','#E9C96B','#FFF3C4','#D9A833','#A8801F'].forEach((k,i)=>g.addColorStop(i/4,k));
+    c.fillStyle=g;c.fillRect(0,0,W,190);c.fillStyle='#2A2D31';c.fillRect(0,190,W,8);
+    c.fillStyle='#2A2D31';c.textBaseline='middle';c.textAlign='left';
+    c.font=`800 56px ${F}`;c.fillText(fitText(c,DB.shop,W-2*M-300),M,78);
+    c.font=`600 34px ${F}`;c.fillText('Pending Udhaar List',M,140);
+    c.textAlign='right';c.font=`600 30px ${F}`;c.fillText(dShow(today()),W-M,78);c.fillText(`Page ${pg+1} / ${np}`,W-M,140);
+    c.textAlign='left';c.fillStyle='#5A6068';c.font=`600 30px ${F}`;
+    c.fillText(`Customers: ${arr.length}`,M,250);c.textAlign='right';c.fillStyle='#B3261E';c.font=`800 34px ${F}`;c.fillText(`Total pending: ${rupee(tot)}`,W-M,250);
+    let y=TOP-RH;c.fillStyle='#2A2D31';c.fillRect(M,y-RH/2+4,W-2*M,RH);c.fillStyle='#FFFFFF';c.font=`700 26px ${F}`;c.textAlign='left';
+    c.fillText('#',X.n,y+4);c.fillText('Name',X.name,y+4);c.fillText('Mobile',X.mob,y+4);c.fillText('Pending since',X.since,y+4);c.textAlign='right';c.fillText('Amount',X.amt,y+4);
+    const rows=arr.slice(pg*PER,(pg+1)*PER);
+    rows.forEach((p,i)=>{const k=pg*PER+i;y=TOP+i*RH;if(k%2){c.fillStyle='#F3F4F6';c.fillRect(M,y-RH/2+4,W-2*M,RH)}
+      c.fillStyle='#2A2D31';c.textAlign='left';c.font=`500 27px ${F}`;c.fillText(String(k+1),X.n,y+4);
+      c.font=`700 28px ${F}`;c.fillText(fitText(c,p.name,X.mob-X.name-20),X.name,y+4);
+      c.font=`500 27px ${F}`;c.fillText(p.mobile||'—',X.mob,y+4);const ps=pendingSince(p);c.fillText(ps?dShow(ps):'—',X.since,y+4);
+      c.textAlign='right';c.fillStyle='#B3261E';c.font=`800 28px ${F}`;c.fillText(rupee(bal(p)),X.amt,y+4)});
+    c.strokeStyle='#C9CDD2';c.lineWidth=2;c.strokeRect(M,TOP-RH-RH/2+4,W-2*M,RH*(rows.length+1));
+    if(pg===np-1){y=TOP+rows.length*RH+RH/2+20;c.fillStyle='#FFF3C4';c.fillRect(M,y-RH/2,W-2*M,RH+8);c.strokeStyle='#D9A833';c.strokeRect(M,y-RH/2,W-2*M,RH+8);
+      c.fillStyle='#2A2D31';c.textAlign='left';c.font=`800 30px ${F}`;c.fillText(`Total (${arr.length} customers)`,X.name,y+8);
+      c.textAlign='right';c.fillStyle='#B3261E';c.fillText(rupee(tot),X.amt,y+8)}
+    c.textAlign='center';c.fillStyle='#8A9098';c.font=`500 22px ${F}`;c.fillText(`${DB.shop} · Udhaar Khata ${APP_VERSION}`,W/2,H-50);
+    out.push(cv)}
+  return {pages:out,W,H,count:arr.length,tot}}
+function saveBinary(name,bytes,mime){
+  try{if(window.ANVSaver&&ANVSaver.save){ANVSaver.save('data:'+mime+';base64,'+bytesToB64(bytes),name,mime);return}}catch(e){}
+  downloadFile(name,new Blob([bytes],{type:mime}),mime)}
+async function pendingPDF(){if(!pendingArr().length)return toast('No customer has pending udhaar 🎉');
+  toast('📄 Making PDF…');
+  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+  try{const r=pendingPages();const jpgs=r.pages.map(cv=>b64ToBytes(cv.toDataURL('image/jpeg',0.92).split(',')[1]));
+    const pdf=pdfBytes(jpgs,r.W,r.H);const name=`pending-udhaar-${today()}.pdf`;saveBinary(name,pdf,'application/pdf');
+    toast(`📄 PDF saved: ${name} (Downloads)`)}catch(e){toast('❌ PDF could not be made')}}
+
 /* ---------- Auto backup: हर रात 12 बजे ----------
    नए APK में (ANVBackup): app हर बदलाव के बाद अपना backup phone को दे देता है, और phone
    रात 12 बजे (app बंद हो तब भी) Download/UdhaarKhata/udhaar-khata-auto-तारीख.json बनाता है, आखिरी 7 रखता है.
@@ -792,7 +899,7 @@ function showLock(){$('lock').classList.remove('hidden');pinBuf='';drawDots();
   $('pinPad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button onclick="pinKey('${k}')">${k}</button>`:'<span></span>').join('')}
 function drawDots(){[...$('pinDots').children].forEach((d,i)=>d.classList.toggle('on',i<pinBuf.length))}
 async function pinKey(k){if(k==='⌫')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=k;drawDots();
-  if(pinBuf.length===4){const ok=(await hashPin(pinBuf))===DB.pinHash;pinBuf='';drawDots();if(ok)$('lock').classList.add('hidden');else toast('❌ Wrong PIN')}}
+  if(pinBuf.length===4){const ok=(await hashPin(pinBuf))===DB.pinHash;pinBuf='';drawDots();if(ok){$('lock').classList.add('hidden');dailyPending()}else toast('❌ Wrong PIN')}}
 
 /* ---------- ⟳ Refresh ---------- */
 async function hardRefresh(){toast('⟳ Getting latest version…');
@@ -804,8 +911,11 @@ async function hardRefresh(){toast('⟳ Getting latest version…');
 load();
 if(DB.pinHash)showLock();
 route();
-autoSnap();autoBkCheck();setInterval(autoBkCheck,60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoBkCheck();else autoSnap()});
+autoSnap();autoBkCheck();setInterval(autoBkCheck,60000);dailyPending();
+function appResume(){autoBkCheck();if(rqTotal){if(rqAway){rqAway=false;queueOnReturn()}}else dailyPending()}
+function appPause(){rqAway=true;clearTimeout(rqTimer);autoSnap()}
+window.onAnvResume=appResume;window.onAnvPause=appPause;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)appResume();else appPause()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
