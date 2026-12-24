@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* उधार खाता v2.0.4 — रंग ShopSathi वाले: silver mirror + gold mirror */
+/* उधार खाता v2.0.5 — रंग ShopSathi वाले: silver mirror + gold mirror */
 :root{
   --bg:#F6F7F8; --silver:#E9EBEE; --card:#FFFFFF; --line:#E1E4E8; --line2:#D5D9DE;
   --gold:#D9A833; --gold-l:#E8C25A; --gold-d:#8A6516; --gold-dd:#6E4F0E;
@@ -99,6 +99,14 @@ label.f small{font-weight:400;color:var(--muted)}
 .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .act{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--ink2)}
 .act i{font-style:normal;font-size:20px}
+/* चारों बटन: अलग-अलग चमकदार mirror रंग */
+.act.c-wa,.act.c-sms,.act.c-call,.act.c-st{color:#fff;border:1px solid rgba(255,255,255,.55);box-shadow:0 3px 8px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.6);text-shadow:0 1px 2px rgba(0,0,0,.35);position:relative;overflow:hidden}
+.act.c-wa{background:linear-gradient(135deg,#0B6B35 0%,#1FAE5B 38%,#9FF0C2 50%,#22B865 62%,#0E7A3D 100%)}
+.act.c-sms{background:linear-gradient(135deg,#0D47A1 0%,#2F7FE0 38%,#B9DBFF 50%,#3A8BEA 62%,#1253B5 100%)}
+.act.c-call{background:linear-gradient(135deg,#A33A00 0%,#F07A1A 38%,#FFE0B8 50%,#F58A2A 62%,#B84600 100%)}
+.act.c-st{background:var(--goldmirror);color:#2A2D31;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.act.c-wa i,.act.c-sms i,.act.c-call i,.act.c-st i{background:rgba(255,255,255,.85);border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.act:active{transform:scale(.96)}
 .duerow{background:#fff;border:1px dashed var(--gold);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px}
 .thead{display:grid;grid-template-columns:1fr 84px 84px;font-size:12px;font-weight:700;color:var(--muted);padding:0 12px;gap:6px}
 .thead span:nth-child(n+2){text-align:right}
@@ -156,7 +164,7 @@ label.f small{font-weight:400;color:var(--muted)}
       <img class="logo" src="icon-192.png" alt="Udhaar Khata">
       <div class="brand">
         <b id="hShop">Ankush Kirana</b>
-        <small>Udhaar Khata · <span id="appVer">v2.0.4</span></small>
+        <small>Udhaar Khata · <span id="appVer">v2.0.5</span></small>
       </div>
       <button class="iconbtn" onclick="hardRefresh()" title="Get latest version">⟳</button>
       <button class="iconbtn" onclick="go('#/settings')" title="Settings">⚙️</button>
@@ -208,10 +216,10 @@ label.f small{font-weight:400;color:var(--muted)}
     </div>
     <div class="duerow" id="pDue" onclick="openDue()"></div>
     <div class="actions">
-      <button class="act" onclick="remindWA()"><i>💬</i>WhatsApp</button>
-      <button class="act" onclick="remindSMS()"><i>✉️</i>SMS</button>
-      <button class="act" onclick="callParty()"><i>📞</i>Call</button>
-      <button class="act" onclick="openStatement()"><i>📄</i>Statement</button>
+      <button class="act c-wa" onclick="remindWA()"><i>💬</i>WhatsApp</button>
+      <button class="act c-sms" onclick="remindSMS()"><i>✉️</i>SMS</button>
+      <button class="act c-call" onclick="callParty()"><i>📞</i>Call</button>
+      <button class="act c-st" onclick="openStatement()"><i>📄</i>Statement</button>
     </div>
     <div class="thead"><span>Date / Note</span><span>You Got</span><span>You Gave</span></div>
     <div class="list" id="elist"></div>
@@ -288,6 +296,7 @@ label.f small{font-weight:400;color:var(--muted)}
     <label class="f">My WhatsApp number <small>(pending list is sent here)</small><input class="inp" id="stMyMob" type="tel" inputmode="numeric" placeholder="10 digits"></label>
     <label class="f">WhatsApp app <small>(which app opens for messages)</small>
       <select class="inp" id="stWaApp" onchange="setWaApp(this.value)"><option value="auto">Ask me if both are on the phone</option><option value="wa">WhatsApp</option><option value="wab">WhatsApp Business</option></select></label>
+    <label class="chk"><input type="checkbox" id="stAutoWA" onchange="DB.autoWA=this.checked;save();toast('✔ Saved')"> Open WhatsApp after every new entry</label>
     <label class="f">My UPI ID <small>(added to reminders, optional)</small><input class="inp" id="stUpi" placeholder="e.g. 98xxxxxx@upi"></label>
     <button class="btn dark full" onclick="saveSettings()">✔ Save</button>
     <div class="banner info" onclick="exportBackup()">📤 <span class="grow">Download backup file<br><small class="muted" id="stLastBk"></small></span></div>
@@ -378,14 +387,14 @@ label.f small{font-weight:400;color:var(--muted)}
 
 <script>
 /* ================================================================
-   उधार खाता v2.0.4 — Ankush Kirana
+   उधार खाता v2.0.5 — Ankush Kirana
    Market वाले उधार खाता apps जैसे काम: ग्राहक + सप्लायर खाते,
    आपने दिए / आपको मिले, वसूली की तारीख, WhatsApp/SMS reminder,
    Statement, Report, बिल फ़ोटो, PIN lock, backup. (बोलकर entry हटाई)
    Data: localStorage 'udhaarKhata_v2' (+ फ़ोटो IndexedDB 'uk_photos').
    v1 data ('udhaarKhata_v1') पहली बार अपने-आप v2 में आता है, v1 वैसा ही रहता है।
    ================================================================ */
-const APP_VERSION='v2.0.4';
+const APP_VERSION='v2.0.5';
 const LS2='udhaarKhata_v2', LS1='udhaarKhata_v1';
 const $=id=>document.getElementById(id);
 
@@ -408,7 +417,7 @@ function cleanMob(s){return String(s||'').replace(/[०-९]/g,d=>'०१२३�
 
 /* ---------- data ---------- */
 let DB=null;
-function blank(){return {v:2,shop:'Ankush Kirana',upi:'',myMob:'',pinHash:'',lastBackup:0,autoBk:true,waApp:'auto',seq:1,parties:[]}}
+function blank(){return {v:2,shop:'Ankush Kirana',upi:'',myMob:'',pinHash:'',lastBackup:0,autoBk:true,waApp:'auto',autoWA:true,seq:1,parties:[]}}
 function load(){
   try{DB=JSON.parse(localStorage.getItem(LS2)||'null')}catch(e){DB=null}
   if(!DB||!Array.isArray(DB.parties)){
@@ -684,7 +693,10 @@ async function saveEntry(){
   else{e={id:DB.seq++,t:eType,amt,note,date,ts:Date.now(),photo:false};p.entries.push(e)}
   if(ePhotoChanged&&ePhoto){e.photo=await photoPut(e.id,ePhoto)}
   save();back();
-  setTimeout(()=>{if(isNew)toast(`✔ ${eType==='gave'?'Gave':'Got'} ${rupee(amt)} saved`,p.mobile?'💬 Send':'',()=>sendWA(p,entryText(p,e)));else toast('✔ Entry updated')},250);
+  setTimeout(()=>{if(!isNew)return toast('✔ Entry updated');
+    const msg=`✔ ${eType==='gave'?'Gave':'Got'} ${rupee(amt)} saved`;
+    if(p.mobile&&DB.autoWA!==false){toast(msg+' · opening WhatsApp');sendWA(p,entryText(p,e))}   /* नई entry के बाद WhatsApp अपने-आप, आप सिर्फ़ Send दबाएँ */
+    else toast(msg,p.mobile?'💬 Send':'',()=>sendWA(p,entryText(p,e)))},250);
 }
 async function delEntry(){const p=P(curP);if(!curE)return;
   if(!confirm(`Delete this ${rupee(curE.amt)} entry?`))return;
@@ -746,7 +758,7 @@ function reportFile(){const rows=reportRows().reverse();const [g,r]=totals(rows.
   downloadFile(`udhaar-report-${today()}.html`,docHTML('Report',body),'text/html');toast('⬇ Report file downloaded')}
 
 /* ---------- SETTINGS / BACKUP ---------- */
-function renderSettings(){$('stShop').value=DB.shop;$('stWaApp').value=DB.waApp||'auto';$('stUpi').value=DB.upi||'';$('stMyMob').value=DB.myMob||'';
+function renderSettings(){$('stShop').value=DB.shop;$('stAutoWA').checked=DB.autoWA!==false;$('stWaApp').value=DB.waApp||'auto';$('stUpi').value=DB.upi||'';$('stMyMob').value=DB.myMob||'';
   $('stLastBk').textContent=DB.lastBackup?'Last backup: '+dShow(ymd(new Date(DB.lastBackup))):'No backup taken yet';
   $('stPinTxt').innerHTML='App PIN lock<br><small class="muted">'+(DB.pinHash?'On':'Off')+'</small>';renderAutoBk()}
 function saveSettings(){const s=$('stShop').value.trim();if(!s)return toast('Enter shop name');
