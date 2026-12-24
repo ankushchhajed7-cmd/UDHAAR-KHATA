@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* उधार खाता v2.0.5 — रंग ShopSathi वाले: silver mirror + gold mirror */
+/* उधार खाता v2.0.6 — रंग ShopSathi वाले: silver mirror + gold mirror */
 :root{
   --bg:#F6F7F8; --silver:#E9EBEE; --card:#FFFFFF; --line:#E1E4E8; --line2:#D5D9DE;
   --gold:#D9A833; --gold-l:#E8C25A; --gold-d:#8A6516; --gold-dd:#6E4F0E;
@@ -164,7 +164,7 @@ label.f small{font-weight:400;color:var(--muted)}
       <img class="logo" src="icon-192.png" alt="Udhaar Khata">
       <div class="brand">
         <b id="hShop">Ankush Kirana</b>
-        <small>Udhaar Khata · <span id="appVer">v2.0.5</span></small>
+        <small>Udhaar Khata · <span id="appVer">v2.0.6</span></small>
       </div>
       <button class="iconbtn" onclick="hardRefresh()" title="Get latest version">⟳</button>
       <button class="iconbtn" onclick="go('#/settings')" title="Settings">⚙️</button>
@@ -295,7 +295,7 @@ label.f small{font-weight:400;color:var(--muted)}
     <label class="f">Shop name <input class="inp" id="stShop"></label>
     <label class="f">My WhatsApp number <small>(pending list is sent here)</small><input class="inp" id="stMyMob" type="tel" inputmode="numeric" placeholder="10 digits"></label>
     <label class="f">WhatsApp app <small>(which app opens for messages)</small>
-      <select class="inp" id="stWaApp" onchange="setWaApp(this.value)"><option value="auto">Ask me if both are on the phone</option><option value="wa">WhatsApp</option><option value="wab">WhatsApp Business</option></select></label>
+      <select class="inp" id="stWaApp" onchange="setWaApp(this.value)"><option value="wa">WhatsApp (regular)</option><option value="wab">WhatsApp Business</option><option value="auto">Ask me every time</option></select></label>
     <label class="chk"><input type="checkbox" id="stAutoWA" onchange="DB.autoWA=this.checked;save();toast('✔ Saved')"> Open WhatsApp after every new entry</label>
     <label class="f">My UPI ID <small>(added to reminders, optional)</small><input class="inp" id="stUpi" placeholder="e.g. 98xxxxxx@upi"></label>
     <button class="btn dark full" onclick="saveSettings()">✔ Save</button>
@@ -387,14 +387,14 @@ label.f small{font-weight:400;color:var(--muted)}
 
 <script>
 /* ================================================================
-   उधार खाता v2.0.5 — Ankush Kirana
+   उधार खाता v2.0.6 — Ankush Kirana
    Market वाले उधार खाता apps जैसे काम: ग्राहक + सप्लायर खाते,
    आपने दिए / आपको मिले, वसूली की तारीख, WhatsApp/SMS reminder,
    Statement, Report, बिल फ़ोटो, PIN lock, backup. (बोलकर entry हटाई)
    Data: localStorage 'udhaarKhata_v2' (+ फ़ोटो IndexedDB 'uk_photos').
    v1 data ('udhaarKhata_v1') पहली बार अपने-आप v2 में आता है, v1 वैसा ही रहता है।
    ================================================================ */
-const APP_VERSION='v2.0.5';
+const APP_VERSION='v2.0.6';
 const LS2='udhaarKhata_v2', LS1='udhaarKhata_v1';
 const $=id=>document.getElementById(id);
 
@@ -417,7 +417,7 @@ function cleanMob(s){return String(s||'').replace(/[०-९]/g,d=>'०१२३�
 
 /* ---------- data ---------- */
 let DB=null;
-function blank(){return {v:2,shop:'Ankush Kirana',upi:'',myMob:'',pinHash:'',lastBackup:0,autoBk:true,waApp:'auto',autoWA:true,seq:1,parties:[]}}
+function blank(){return {v:2,shop:'Ankush Kirana',upi:'',myMob:'',pinHash:'',lastBackup:0,autoBk:true,waApp:'wa',autoWA:true,seq:1,parties:[]}}
 function load(){
   try{DB=JSON.parse(localStorage.getItem(LS2)||'null')}catch(e){DB=null}
   if(!DB||!Array.isArray(DB.parties)){
@@ -426,6 +426,8 @@ function load(){
     if(old&&Array.isArray(old.customers))migrateV1(old);
     save();
   }
+  /* v2.0.6: मुख्य नंबर आम WhatsApp में है (user, 24 Dec) → एक बार हर message आम WhatsApp से; ⚙ से बदल सकते हैं */
+  if(!DB.waFix1){DB.waApp='wa';DB.waFix1=1;save()}
 }
 function migrateV1(old){
   if(old.shop)DB.shop=old.shop;
@@ -619,7 +621,7 @@ function waLink(num,text,app){const t=encodeURIComponent(text),web=`https://wa.m
   if(!WA_PKG[app])return web;
   return `intent://send?phone=${num}&text=${t}#Intent;scheme=whatsapp;package=${WA_PKG[app]};S.browser_fallback_url=${encodeURIComponent(web)};end`}
 function openWA(mobile,text){const num=waNum(mobile);if(!num)return toast('Mobile number must be 10 digits');
-  let app=DB.waApp||'auto';
+  let app=DB.waApp||'wa';
   if(app==='auto'){const a=waHas('wa'),b=waHas('wab');
     if(a&&b){waPending={num,text};$('waRemember').checked=true;$('shWaPick').classList.remove('hidden');return}
     app=b&&!a?'wab':a&&!b?'wa':''}
@@ -758,7 +760,7 @@ function reportFile(){const rows=reportRows().reverse();const [g,r]=totals(rows.
   downloadFile(`udhaar-report-${today()}.html`,docHTML('Report',body),'text/html');toast('⬇ Report file downloaded')}
 
 /* ---------- SETTINGS / BACKUP ---------- */
-function renderSettings(){$('stShop').value=DB.shop;$('stAutoWA').checked=DB.autoWA!==false;$('stWaApp').value=DB.waApp||'auto';$('stUpi').value=DB.upi||'';$('stMyMob').value=DB.myMob||'';
+function renderSettings(){$('stShop').value=DB.shop;$('stAutoWA').checked=DB.autoWA!==false;$('stWaApp').value=DB.waApp||'wa';$('stUpi').value=DB.upi||'';$('stMyMob').value=DB.myMob||'';
   $('stLastBk').textContent=DB.lastBackup?'Last backup: '+dShow(ymd(new Date(DB.lastBackup))):'No backup taken yet';
   $('stPinTxt').innerHTML='App PIN lock<br><small class="muted">'+(DB.pinHash?'On':'Off')+'</small>';renderAutoBk()}
 function saveSettings(){const s=$('stShop').value.trim();if(!s)return toast('Enter shop name');

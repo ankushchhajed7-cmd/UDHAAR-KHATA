@@ -1,9 +1,12 @@
 # उधार खाता (UDHAAR-KHATA) — STATE
 
-**Current version:** v2.0.5 (2026-12-24)
+**Current version:** v2.0.6 (2026-12-24)
 **Live:** GitHub Pages → `index.html` (APK: apk-factory WebView isi URL ko kholta hai)
 
 ## Version history
+- **v2.0.6** (2026-12-24) — user report: phone me 2 number (aam WhatsApp = main number, WhatsApp Business = doosra); app ke message galat number (Business) se ja rahe the
+  - Ab default har WhatsApp message aam WhatsApp (`com.whatsapp`) se, intent package ke saath — Business ya chooser se nahi. Purana chuna hua (Business / Ask) ek baar `waFix1` se aam WhatsApp par; uske baad ⚙ "WhatsApp app" se jo chuno wahi (WhatsApp (regular) / WhatsApp Business / Ask me every time)
+  - Sirf web badlav, naya APK nahi chahiye (intent purane APK me bhi chalta hai)
 - **v2.0.5** (2026-12-24) — user requests
   - Nayi entry (You Gave / You Got) Save karte hi, grahak ka mobile ho to WhatsApp apne aap khulta hai (entry + baaki ka sandesh bhara, chuna hua WhatsApp app); aapko sirf WhatsApp ka Send dabana. Entry badalne par ya number na ho to nahi khulta. ⚙ "Open WhatsApp after every new entry" se band (DB.autoWA, default on)
   - Khate ke chaar bataan alag chamkdaar mirror rang: WhatsApp hara, SMS neela, Call narangi, Statement gold (icon safed gol me)
