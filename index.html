@@ -162,18 +162,6 @@ h1,h2,h3,.baloo{font-family:'Baloo 2','Mukta',sans-serif}
 .h-amt.plus{color:var(--red)}
 .h-amt.minus{color:var(--green)}
 
-/* ===== Activation screen ===== */
-.activate{max-width:420px;margin:0 auto;padding:24px 18px}
-.act-card{
-  background:var(--red-deep);border-radius:16px;padding:22px 18px;color:#FFF8E1;text-align:center;
-  border:3px solid var(--haldi);margin-bottom:16px;
-}
-.act-card h1{font-size:26px;color:var(--haldi-light)}
-.act-card p{font-size:13px;opacity:.9;margin-top:4px}
-.dev-code{
-  background:var(--card);border:2px dashed var(--haldi);border-radius:12px;padding:12px;text-align:center;
-  font-family:'Baloo 2';font-size:24px;font-weight:800;letter-spacing:4px;color:var(--red-deep);margin-bottom:12px;
-}
 .toast{
   position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--ink);color:#FFF8E1;
   padding:10px 18px;border-radius:10px;font-size:14px;font-weight:600;z-index:200;display:none;max-width:88%;text-align:center;
@@ -183,37 +171,16 @@ h1,h2,h3,.baloo{font-family:'Baloo 2','Mukta',sans-serif}
 </head>
 <body>
 
-<!-- ============ ACTIVATION / SETUP ============ -->
-<div id="setupScreen" class="activate" style="display:none">
-  <div class="act-card">
-    <div style="font-size:38px">📕</div>
-    <h1>उधार खाता</h1>
-    <p>दुकान की डिजिटल लाल बही</p>
-  </div>
-  <div class="field"><label>दुकान का नाम (Shop Name)</label>
-    <div class="input-row"><input id="setShop" placeholder="जैसे: Ankush Kirana"></div>
-  </div>
-  <div class="field"><label>आपका WhatsApp नंबर</label>
-    <div class="input-row"><input id="setPhone" type="tel" placeholder="10 अंक का नंबर"></div>
-  </div>
-  <div class="field"><label>Device Code (Licence के लिए ये code भेजें)</label>
-    <div class="dev-code" id="devCode">------</div>
-  </div>
-  <div class="field"><label>Licence Key डालें</label>
-    <div class="input-row"><input id="setKey" type="tel" placeholder="6 अंक की key"></div>
-  </div>
-  <button class="btn-primary" onclick="activate()">🔓 Activate करें</button>
-</div>
-
 <!-- ============ MAIN APP ============ -->
-<div id="appScreen" style="display:none">
+<div id="appScreen">
   <div class="header">
     <div class="header-inner">
       <div>
         <h1 id="hdrShop">उधार खाता</h1>
-        <div class="shop-sub">📕 डिजिटल लाल बही</div>
+        <div class="shop-sub">📕 डिजिटल लाल बही · <span id="appVer">v1.1.0</span></div>
       </div>
       <div class="header-actions">
+        <button class="icon-btn" onclick="hardRefresh()" title="नया version लाएँ">⟳</button>
         <button class="icon-btn" onclick="openBackup()" title="Backup">⚙️</button>
       </div>
     </div>
@@ -336,9 +303,10 @@ h1,h2,h3,.baloo{font-family:'Baloo 2','Mukta',sans-serif}
 
 <script>
 /* ================================================================
-   उधार खाता v1.0 — Ankush Kirana
-   Licence formula (owner only): key = last 6 digits of (deviceCode*7+301186)
+   उधार खाता v1.1.0 — Ankush Kirana
+   v1.1.0: app के अंदर का licence हटाया (licence सिर्फ़ APK Factory वाले APK में)
    ================================================================ */
+const APP_VERSION='v1.1.0';
 const LS='udhaarKhata_v1';
 let DB=JSON.parse(localStorage.getItem(LS)||'null')||{activated:false,shop:'',phone:'',customers:[],seq:1};
 let curCust=null, entryType='diya';
@@ -352,36 +320,19 @@ function fmt(n){return '₹'+Math.abs(n).toLocaleString('en-IN')}
 function today(){return new Date().toISOString().slice(0,10)}
 function daysSince(d){return Math.floor((Date.now()-new Date(d).getTime())/864e5)}
 
-/* ---------- Licence (device-locked, DawaKhata style) ---------- */
-function getDevCode(){
-  let c=localStorage.getItem('uk_dev');
-  if(!c){c=String(Math.floor(100000+Math.random()*900000));localStorage.setItem('uk_dev',c)}
-  return c;
-}
-function validKey(code,key){
-  const expect=String((parseInt(code)*7+301186)%1000000).padStart(6,'0');
-  return key===expect;
-}
-function activate(){
-  const shop=$('setShop').value.trim(), ph=$('setPhone').value.trim(), key=$('setKey').value.trim();
-  if(!shop){toast('दुकान का नाम लिखें');return}
-  if(!/^\d{10}$/.test(ph)){toast('सही 10 अंक का नंबर डालें');return}
-  if(!validKey(getDevCode(),key)){toast('❌ ग़लत Licence Key');return}
-  DB.activated=true;DB.shop=shop;DB.phone=ph;save();boot();toast('🎉 App Activate हो गया!');
-}
-
 /* ---------- Boot ---------- */
 function boot(){
-  if(!DB.activated){
-    $('setupScreen').style.display='block';$('appScreen').style.display='none';
-    $('devCode').textContent=getDevCode();
-    return;
-  }
-  $('setupScreen').style.display='none';$('appScreen').style.display='block';
+  if(!DB.shop){DB.shop='Ankush Kirana';save()}
   $('hdrShop').textContent=DB.shop;
+  $('appVer').textContent=APP_VERSION;
   renderList();
 }
-
+/* ---------- ⟳ Refresh: नया version लाएँ ---------- */
+function hardRefresh(){
+  toast('⟳ नया version ला रहे हैं…');
+  const u=location.pathname+'?v='+Date.now()+location.hash;
+  setTimeout(()=>location.replace(u),300);
+}
 /* ---------- Balance helpers ---------- */
 const PLUS={diya:1,paid:1}; // + लेना बढ़ता ; jama/liya = −
 function eSign(e){return PLUS[e.type]?e.amt:-e.amt}
