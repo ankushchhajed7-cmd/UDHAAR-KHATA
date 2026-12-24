@@ -1,9 +1,14 @@
 # उधार खाता (UDHAAR-KHATA) — STATE
 
-**Current version:** v2.0.2 (2026-12-24)
+**Current version:** v2.0.3 (2026-12-24)
 **Live:** GitHub Pages → `index.html` (APK: apk-factory WebView isi URL ko kholta hai)
 
 ## Version history
+- **v2.0.3** (2026-12-24) — user requests (4 badlav ek saath)
+  - Home par "📋 Send pending list to my WhatsApp": jin grahakon par udhaar baaki hai unki list (badi rakam pehle, kab se baaki, number) + kul grahak + kul baaki, apne WhatsApp number par (wa.me/91…). Pehli baar number poochta hai, ⚙ Settings me "My WhatsApp number" se badlo (DB.myMob)
+  - Saare app options / labels / toasts English me (mahine, "Today / Yesterday / N days ago", report, CSV header bhi). Grahak ko jaane wale WhatsApp/SMS sandesh aur statement abhi Hindi me hi (user kahe to English)
+  - Khate ke neeche button ulte: pehle "You Got ₹" (laal, got entry), phir "You Gave ₹" (hara, gave entry). Table: Date / Note | You Got | You Gave. Rang poore app me: gave = hara (--give #1E6B3A), got = laal (--get #B3261E). Hisaab (balance = gave − got) wahi
+  - Auto backup har raat 12 baje: naye APK (apk-factory ANVBackup) me app har badlav ke 3 sec baad backup phone ko deta hai, phone raat 12 baje (app band ho tab bhi) `Download/UdhaarKhata/udhaar-khata-auto-YYYY-MM-DD.json` banata hai, aakhri 7 rakhta hai; phone restart ke baad bhi chalta hai. ⚙ me on/off + "Save auto backup now (test)" + aakhri auto backup ka samay. Purane APK / Chrome me: din me pehli baar app kholte hi backup file download (localStorage uk_autobk_day). File normal backup jaisi, "Restore data from backup file" se wapas aati hai
 - **v2.0.2** (2026-12-24) — user request: phone ka logo ekdam perfect
   - Naya logo: silver mirror background + gold mirror bahi (₹, silai wali spine, laal bookmark, patte)
   - icon-512/192.png (any, gold rim) + icon-maskable-512/192.png (Android adaptive, poora bhara) manifest me; header aur PIN screen me bhi yahi logo; icon.svg hataya
@@ -35,13 +40,17 @@
 ## Settings / data
 - Data sirf phone me: localStorage `udhaarKhata_v2` (+ photos IndexedDB `uk_photos`), no cloud
 - Backup: ⚙ → JSON download (photos bhi) / restore; v1 backup file bhi chalti hai
-- Balance = diye − mile; >0 = aapko milenge, <0 = aapko dene hain
+- Auto backup: DB.autoBk (default on); naye APK me Download/UdhaarKhata, 7 files; purane APK/Chrome me roz pehli baar kholne par download
+- Apna WhatsApp number: DB.myMob (pending list yahin jaati hai)
+- Balance = gave − got; >0 = You will get, <0 = You will give
 
 ## Decisions
 - Contacts ke liye naya APK zaroori (apk-factory feature-contacts-bridge / ANVContacts). Package com.ankushnewvision.udhaarkhata, same keystore → update par data bacha rehta hai
 - Licence sirf APK Factory me (user, 24 Dec 2026). `ak-owner-tool.html` ab is app ke kaam ka nahi (purani in-app key banata tha) — user kahe to hatana
 
 ## Pending / known issues
+- Grahak ko jaane wale sandesh (reminder, entry, statement) Hindi me — user kahe to English
+- Auto backup asli phone par raat 12 baje jaanch baaki (APK v2.0.3)
 - User apne extra badlav batayega (v2.0.0 ke baad)
 - Cloud backup / do phone sync nahi (Firebase chahiye)
 - Cashbook, stock, multiple business khate, QR code abhi nahi

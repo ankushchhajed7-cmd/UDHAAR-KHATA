@@ -4,19 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#C2C7CC">
-<title>उधार खाता</title>
+<title>Udhaar Khata</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* उधार खाता v2.0.2 — रंग ShopSathi वाले: silver mirror + gold mirror */
+/* उधार खाता v2.0.3 — रंग ShopSathi वाले: silver mirror + gold mirror */
 :root{
   --bg:#F6F7F8; --silver:#E9EBEE; --card:#FFFFFF; --line:#E1E4E8; --line2:#D5D9DE;
   --gold:#D9A833; --gold-l:#E8C25A; --gold-d:#8A6516; --gold-dd:#6E4F0E;
   --gun:#2A2D31; --ink:#1F2226; --ink2:#33373C; --muted:#5A6068;
-  --give:#B3261E; --give-bg:#FBE7E5;
-  --get:#1E6B3A;  --get-bg:#E3F1E7;
+  --give:#1E6B3A; --give-bg:#E3F1E7;   /* You Gave = हरा */
+  --get:#B3261E;  --get-bg:#FBE7E5;    /* You Got = लाल */
   --mirror:linear-gradient(135deg,#8E9399 0%,#E3E6E9 25%,#FFFFFF 40%,#C2C7CC 52%,#A9AEB4 66%,#E6E9EC 82%,#FAFBFC 100%);
   --goldmirror:linear-gradient(135deg,#8A6516 0%,#E8C25A 22%,#FFF4C2 38%,#D9A833 46%,#7E5A12 62%,#E6BF55 80%,#FFF0B0 100%);
 }
@@ -59,6 +59,7 @@ select.inp{padding:0 10px;font-size:15px}
 .inp:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,168,51,.25)}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--ink2)}
 label.f small{font-weight:400;color:var(--muted)}
+.abk{padding:12px;margin:10px 0;display:flex;flex-direction:column;gap:8px;border-radius:14px;background:var(--mirror);border:1px solid rgba(0,0,0,.08)}.chk{display:flex;align-items:center;gap:8px;font-size:15px}.chk input{width:20px;height:20px;accent-color:#B8891F}
 .banner{border-radius:14px;padding:10px 12px;font-size:14px;font-weight:600;display:flex;gap:10px;align-items:center;cursor:pointer}
 .banner.warn{background:#FBF0D6;color:#7A5A10;border:1px solid #EBD39A}
 .banner.info{background:#fff;border:1px solid var(--gold);color:var(--ink)}
@@ -74,7 +75,7 @@ label.f small{font-weight:400;color:var(--muted)}
 .item .amt b{font-size:17px;font-weight:800;display:block}
 .item .amt span{font-size:12px;color:var(--muted)}
 .empty{text-align:center;color:var(--muted);padding:28px 10px;font-size:15px}
-.duebadge{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--give-bg);color:var(--give);margin-left:4px}
+.duebadge{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#FBE7E5;color:#B3261E;margin-left:4px}
 .btn{height:50px;border-radius:14px;border:none;padding:0 16px;font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
 .btn:disabled{opacity:.5}
 .btn.dark{background:var(--gun);color:var(--gold-l)}
@@ -140,52 +141,53 @@ label.f small{font-weight:400;color:var(--muted)}
 
 <div id="lock" class="hidden">
   <img class="logo" src="icon-192.png" alt="" style="width:72px;height:72px;border-radius:20px">
-  <b style="font-size:20px">PIN डालें</b>
+  <b style="font-size:20px">Enter PIN</b>
   <div class="dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
   <div class="pad" id="pinPad"></div>
-  <small class="muted" style="max-width:280px;text-align:center">PIN भूल गए तो app का data साफ़ करके backup file से वापस लाना होगा।</small>
+  <small class="muted" style="max-width:280px;text-align:center">Forgot PIN? Clear the app data and restore from your backup file.</small>
 </div>
 
 <!-- ================= HOME ================= -->
 <section id="vHome">
   <div class="mhdr">
     <div class="top">
-      <img class="logo" src="icon-192.png" alt="उधार खाता">
+      <img class="logo" src="icon-192.png" alt="Udhaar Khata">
       <div class="brand">
         <b id="hShop">Ankush Kirana</b>
-        <small>उधार खाता · <span id="appVer">v2.0.2</span></small>
+        <small>Udhaar Khata · <span id="appVer">v2.0.3</span></small>
       </div>
-      <button class="iconbtn" onclick="hardRefresh()" title="नया version लाएँ">⟳</button>
+      <button class="iconbtn" onclick="hardRefresh()" title="Get latest version">⟳</button>
       <button class="iconbtn" onclick="go('#/settings')" title="Settings">⚙️</button>
     </div>
     <div class="sumrow">
-      <div class="sumbox"><div class="lbl">आपको मिलेंगे</div><div class="num give" id="sGet">₹0</div></div>
-      <div class="sumbox"><div class="lbl">आपको देने हैं</div><div class="num get" id="sGive">₹0</div></div>
+      <div class="sumbox"><div class="lbl">You will get</div><div class="num give" id="sGet">₹0</div></div>
+      <div class="sumbox"><div class="lbl">You will give</div><div class="num get" id="sGive">₹0</div></div>
     </div>
     <div class="sumlinks">
-      <span class="small muted" id="sToday">आज: दिए ₹0 · मिले ₹0</span>
+      <span class="small muted" id="sToday">Today: Gave ₹0 · Got ₹0</span>
       <button class="pill-dark" onclick="go('#/report')">📊 Report</button>
     </div>
   </div>
   <main class="page">
+    <button class="btn gold full" onclick="sendMyList()">📋 Send pending list to my WhatsApp</button>
     <div class="seg">
-      <button id="tabC" class="on" onclick="setKind('c')">ग्राहक</button>
-      <button id="tabS" onclick="setKind('s')">सप्लायर</button>
+      <button id="tabC" class="on" onclick="setKind('c')">Customers</button>
+      <button id="tabS" onclick="setKind('s')">Suppliers</button>
     </div>
     <div id="banners"></div>
     <div class="toolbar">
-      <input class="inp" id="q" placeholder="🔍 नाम या नंबर खोजें" oninput="renderHome()">
+      <input class="inp" id="q" placeholder="🔍 Search name or number" oninput="renderHome()">
       <select class="inp" id="sortSel" style="width:132px;flex:none" onchange="renderHome()">
-        <option value="recent">हाल का</option>
-        <option value="amt">बड़ी रक़म</option>
-        <option value="old">पुराना बाकी</option>
-        <option value="name">नाम A-Z</option>
+        <option value="recent">Recent</option>
+        <option value="amt">Highest amount</option>
+        <option value="old">Oldest due</option>
+        <option value="name">Name A-Z</option>
       </select>
     </div>
     <div class="chips" id="filters"></div>
     <div class="list" id="plist"></div>
   </main>
-  <button class="btn dark fab" id="fabAdd" onclick="openAddParty()">＋ ग्राहक जोड़ें</button>
+  <button class="btn dark fab" id="fabAdd" onclick="openAddParty()">＋ Add Customer</button>
 </section>
 
 <!-- ================= PARTY ================= -->
@@ -194,11 +196,11 @@ label.f small{font-weight:400;color:var(--muted)}
     <button class="iconbtn" onclick="back()">←</button>
     <div class="av" id="pAv">?</div>
     <div class="grow"><h2 class="ellipsis" id="pName"></h2><small id="pMob"></small></div>
-    <button class="iconbtn" onclick="openEditParty()" title="बदलें">✎</button>
+    <button class="iconbtn" onclick="openEditParty()" title="Edit">✎</button>
   </div>
   <main class="page" style="padding-bottom:100px">
     <div class="balcard">
-      <div><div class="small muted" id="pBalLbl">हिसाब</div><div class="num" id="pBal">₹0</div></div>
+      <div><div class="small muted" id="pBalLbl">Balance</div><div class="num" id="pBal">₹0</div></div>
       <button class="btn gold sm" onclick="openStatement()">📄 Statement</button>
     </div>
     <div class="duerow" id="pDue" onclick="openDue()"></div>
@@ -208,12 +210,12 @@ label.f small{font-weight:400;color:var(--muted)}
       <button class="act" onclick="callParty()"><i>📞</i>Call</button>
       <button class="act" onclick="openStatement()"><i>📄</i>Statement</button>
     </div>
-    <div class="thead"><span>तारीख / बात</span><span>आपने दिए</span><span>आपको मिले</span></div>
+    <div class="thead"><span>Date / Note</span><span>You Got</span><span>You Gave</span></div>
     <div class="list" id="elist"></div>
   </main>
   <div class="bottombar">
-    <button class="btn givebtn" onclick="openEntry('gave')">आपने दिए ₹</button>
-    <button class="btn getbtn" onclick="openEntry('got')">आपको मिले ₹</button>
+    <button class="btn getbtn" onclick="openEntry('got')">You Got ₹</button>
+    <button class="btn givebtn" onclick="openEntry('gave')">You Gave ₹</button>
   </div>
 </section>
 
@@ -221,24 +223,24 @@ label.f small{font-weight:400;color:var(--muted)}
 <section id="vEntry" class="hidden">
   <div class="subhdr">
     <button class="iconbtn" onclick="back()">←</button>
-    <div class="grow"><h2 id="eTitle">आपने दिए</h2><small id="eWho"></small></div>
+    <div class="grow"><h2 id="eTitle">You Gave</h2><small id="eWho"></small></div>
   </div>
   <main class="page">
-    <label class="f">रक़म (₹) <small>जोड़-घटाना भी कर सकते हैं, जैसे 120+45</small>
+    <label class="f">Amount (₹) <small>You can add or subtract, e.g. 120+45</small>
       <input class="inp amtbox" id="eAmt" inputmode="decimal" autocomplete="off" placeholder="0" oninput="calcPreview()">
     </label>
     <div class="ops"><button onclick="opIns('+')">+</button><button onclick="opIns('-')">−</button><button onclick="opIns('*')">×</button><button onclick="opIns('/')">÷</button><button onclick="opIns('⌫')">⌫</button></div>
     <div class="calcres" id="eCalc"></div>
-    <label class="f">बात / सामान <small>(ज़रूरी नहीं)</small>
-      <input class="inp" id="eNote" placeholder="जैसे: तेल, शक्कर, बिल नं. 12">
+    <label class="f">Note / Items <small>(optional)</small>
+      <input class="inp" id="eNote" placeholder="e.g. oil, sugar, bill no. 12">
     </label>
-    <label class="f">तारीख
+    <label class="f">Date
       <input class="inp" id="eDate" type="date">
     </label>
-    <div class="photo-pick" id="ePhotoBox" onclick="$('ePhotoIn').click()">📷 बिल की फ़ोटो जोड़ें (ज़रूरी नहीं)</div>
+    <div class="photo-pick" id="ePhotoBox" onclick="$('ePhotoIn').click()">📷 Add bill photo (optional)</div>
     <input type="file" id="ePhotoIn" accept="image/*" class="hidden" onchange="pickPhoto(this)">
-    <button class="btn full" id="eSave" onclick="saveEntry()">✔ Save करें</button>
-    <button class="btn danger full hidden" id="eDel" onclick="delEntry()">🗑 ये entry हटाएँ</button>
+    <button class="btn full" id="eSave" onclick="saveEntry()">✔ Save</button>
+    <button class="btn danger full hidden" id="eDel" onclick="delEntry()">🗑 Delete this entry</button>
   </main>
 </section>
 
@@ -255,13 +257,13 @@ label.f small{font-weight:400;color:var(--muted)}
       <input class="inp" type="date" id="rTo" onchange="renderReport()">
     </div>
     <div class="seg">
-      <button id="rkA" class="on" onclick="setRKind('a')">सभी</button>
-      <button id="rkC" onclick="setRKind('c')">ग्राहक</button>
-      <button id="rkS" onclick="setRKind('s')">सप्लायर</button>
+      <button id="rkA" class="on" onclick="setRKind('a')">All</button>
+      <button id="rkC" onclick="setRKind('c')">Customers</button>
+      <button id="rkS" onclick="setRKind('s')">Suppliers</button>
     </div>
     <div class="stats3">
-      <div class="stat"><b class="give" id="rGave">₹0</b><span>आपने दिए</span></div>
-      <div class="stat"><b class="get" id="rGot">₹0</b><span>आपको मिले</span></div>
+      <div class="stat"><b class="get" id="rGot">₹0</b><span>You Got</span></div>
+      <div class="stat"><b class="give" id="rGave">₹0</b><span>You Gave</span></div>
       <div class="stat"><b id="rCnt">0</b><span>entries</span></div>
     </div>
     <div class="btnrow">
@@ -279,54 +281,67 @@ label.f small{font-weight:400;color:var(--muted)}
     <div class="grow"><h2>⚙️ Settings</h2></div>
   </div>
   <main class="page">
-    <label class="f">दुकान का नाम <input class="inp" id="stShop"></label>
-    <label class="f">आपका UPI ID <small>(Reminder में भेजा जाएगा, ज़रूरी नहीं)</small><input class="inp" id="stUpi" placeholder="जैसे: 98xxxxxx@upi"></label>
-    <button class="btn dark full" onclick="saveSettings()">✔ Save करें</button>
-    <div class="banner info" onclick="exportBackup()">📤 <span class="grow">Backup file download करें<br><small class="muted" id="stLastBk"></small></span></div>
-    <div class="banner info" onclick="$('impIn').click()">📥 <span class="grow">Backup file से data वापस लाएँ</span></div>
+    <label class="f">Shop name <input class="inp" id="stShop"></label>
+    <label class="f">My WhatsApp number <small>(pending list is sent here)</small><input class="inp" id="stMyMob" type="tel" inputmode="numeric" placeholder="10 digits"></label>
+    <label class="f">My UPI ID <small>(added to reminders, optional)</small><input class="inp" id="stUpi" placeholder="e.g. 98xxxxxx@upi"></label>
+    <button class="btn dark full" onclick="saveSettings()">✔ Save</button>
+    <div class="banner info" onclick="exportBackup()">📤 <span class="grow">Download backup file<br><small class="muted" id="stLastBk"></small></span></div>
+    <div class="banner info" onclick="$('impIn').click()">📥 <span class="grow">Restore data from backup file</span></div>
     <input type="file" id="impIn" accept=".json,application/json" class="hidden" onchange="importBackup(this)">
+    <div class="card abk">
+      <label class="chk"><input type="checkbox" id="stAutoBk" onchange="toggleAutoBk(this.checked)"> <b>Auto backup every night at 12 AM</b></label>
+      <div class="small muted" id="stAutoInfo"></div>
+      <button class="btn light full" onclick="autoBkTest()">💾 Save auto backup now (test)</button>
+    </div>
     <div class="banner info" onclick="openPinSet()">🔒 <span class="grow" id="stPinTxt">App PIN lock</span></div>
-    <p class="small muted">Data सिर्फ़ इसी phone में रहता है। हर हफ़्ते backup file लेकर WhatsApp या Drive में रख लें, ताकि phone बदलने पर data न जाए।</p>
+    <p class="small muted">Data stays only on this phone. Take a backup file every week and keep it on WhatsApp or Drive, so nothing is lost if you change phones.</p>
   </main>
 </section>
 
 <!-- ================= SHEETS ================= -->
 <div class="sheet hidden" id="shParty"><div class="box">
-  <h3><span id="spTitle">नया ग्राहक</span><button onclick="closeSheet('shParty')">×</button></h3>
-  <div class="seg"><button id="spC" class="on" onclick="spKind('c')">ग्राहक</button><button id="spS" onclick="spKind('s')">सप्लायर</button></div>
-  <label class="f">नाम <input class="inp" id="spName" placeholder="नाम लिखें"></label>
-  <label class="f">Mobile नंबर <small>(WhatsApp reminder के लिए)</small><input class="inp" id="spMob" type="tel" inputmode="numeric" placeholder="10 अंक"></label>
-  <button class="btn light hidden" id="spContact" onclick="pickContact()">📇 Contacts से चुनें</button>
-  <button class="btn dark full" onclick="saveParty()">✔ Save करें</button>
-  <button class="btn danger full hidden" id="spDel" onclick="delParty()">🗑 पूरा खाता हटाएँ</button>
+  <h3><span id="spTitle">New Customer</span><button onclick="closeSheet('shParty')">×</button></h3>
+  <div class="seg"><button id="spC" class="on" onclick="spKind('c')">Customer</button><button id="spS" onclick="spKind('s')">Supplier</button></div>
+  <label class="f">Name <input class="inp" id="spName" placeholder="Enter name"></label>
+  <label class="f">Mobile number <small>(for WhatsApp reminders)</small><input class="inp" id="spMob" type="tel" inputmode="numeric" placeholder="10 digits"></label>
+  <button class="btn light hidden" id="spContact" onclick="pickContact()">📇 Pick from Contacts</button>
+  <button class="btn dark full" onclick="saveParty()">✔ Save</button>
+  <button class="btn danger full hidden" id="spDel" onclick="delParty()">🗑 Delete whole account</button>
 </div></div>
 
 <div class="sheet hidden" id="shDue"><div class="box">
-  <h3>वसूली की तारीख<button onclick="closeSheet('shDue')">×</button></h3>
+  <h3>Collection date<button onclick="closeSheet('shDue')">×</button></h3>
   <div class="chips" id="dueChips"></div>
   <input class="inp" type="date" id="dueIn">
-  <div class="btnrow"><button class="btn light" onclick="setDue('')">तारीख हटाएँ</button><button class="btn dark" onclick="setDue($('dueIn').value)">✔ Save</button></div>
+  <div class="btnrow"><button class="btn light" onclick="setDue('')">Remove date</button><button class="btn dark" onclick="setDue($('dueIn').value)">✔ Save</button></div>
 </div></div>
 
 <div class="sheet hidden" id="shStmt"><div class="box">
   <h3>📄 Statement<button onclick="closeSheet('shStmt')">×</button></h3>
   <p class="small muted" style="margin:0" id="stmtInfo"></p>
-  <button class="btn dark full" onclick="stmtWA()">💬 WhatsApp पर भेजें</button>
+  <button class="btn dark full" onclick="stmtWA()">💬 Send on WhatsApp</button>
   <button class="btn light full" onclick="stmtFile()">⬇ Statement file (print / PDF)</button>
 </div></div>
 
 <div class="sheet hidden" id="shBulk"><div class="box">
-  <h3>📢 सबको Reminder<button onclick="closeSheet('shBulk')">×</button></h3>
-  <p class="small muted" style="margin:0">WhatsApp एक बार में एक ही खुलता है, इसलिए एक-एक करके भेजें।</p>
+  <h3>📢 Remind everyone<button onclick="closeSheet('shBulk')">×</button></h3>
+  <p class="small muted" style="margin:0">WhatsApp opens one chat at a time, so send them one by one.</p>
   <div class="list" id="bulkList"></div>
+</div></div>
+
+<div class="sheet hidden" id="shMyMob"><div class="box">
+  <h3>📋 Send the list to which number?<button onclick="closeSheet('shMyMob')">×</button></h3>
+  <p class="small muted" style="margin:0">Enter your WhatsApp number once. After that the button sends the list straight to it. You can change it later in ⚙ Settings.</p>
+  <label class="f">My WhatsApp number <input class="inp" id="myMobIn" type="tel" inputmode="numeric" placeholder="10 digits"></label>
+  <button class="btn dark full" onclick="saveMyMob()">✔ Save and send list</button>
 </div></div>
 
 <div class="sheet hidden" id="shPin"><div class="box">
   <h3>🔒 App PIN<button onclick="closeSheet('shPin')">×</button></h3>
-  <p class="small muted" style="margin:0">PIN लगाने पर app खोलते समय 4 अंक का PIN पूछेगा। PIN भूल गए तो data सिर्फ़ backup file से वापस आएगा।</p>
-  <label class="f">नया 4 अंक का PIN <input class="inp" id="pinNew" type="password" inputmode="numeric" maxlength="4"></label>
-  <label class="f">फिर से वही PIN <input class="inp" id="pinNew2" type="password" inputmode="numeric" maxlength="4"></label>
-  <div class="btnrow"><button class="btn light" id="pinOffBtn" onclick="pinOff()">PIN हटाएँ</button><button class="btn dark" onclick="pinSave()">✔ PIN लगाएँ</button></div>
+  <p class="small muted" style="margin:0">With a PIN, the app asks for a 4-digit PIN when it opens. If you forget the PIN, data comes back only from a backup file.</p>
+  <label class="f">New 4-digit PIN <input class="inp" id="pinNew" type="password" inputmode="numeric" maxlength="4"></label>
+  <label class="f">Same PIN again <input class="inp" id="pinNew2" type="password" inputmode="numeric" maxlength="4"></label>
+  <div class="btnrow"><button class="btn light" id="pinOffBtn" onclick="pinOff()">Remove PIN</button><button class="btn dark" onclick="pinSave()">✔ Set PIN</button></div>
 </div></div>
 
 <div id="toast"></div>
@@ -334,14 +349,14 @@ label.f small{font-weight:400;color:var(--muted)}
 
 <script>
 /* ================================================================
-   उधार खाता v2.0.2 — Ankush Kirana
+   उधार खाता v2.0.3 — Ankush Kirana
    Market वाले उधार खाता apps जैसे काम: ग्राहक + सप्लायर खाते,
    आपने दिए / आपको मिले, वसूली की तारीख, WhatsApp/SMS reminder,
    Statement, Report, बिल फ़ोटो, PIN lock, backup. (बोलकर entry हटाई)
    Data: localStorage 'udhaarKhata_v2' (+ फ़ोटो IndexedDB 'uk_photos').
    v1 data ('udhaarKhata_v1') पहली बार अपने-आप v2 में आता है, v1 वैसा ही रहता है।
    ================================================================ */
-const APP_VERSION='v2.0.2';
+const APP_VERSION='v2.0.3';
 const LS2='udhaarKhata_v2', LS1='udhaarKhata_v1';
 const $=id=>document.getElementById(id);
 
@@ -351,11 +366,11 @@ function ymd(d){d=d||new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+
 function today(){return ymd(new Date())}
 function addDays(s,n){const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return ymd(d)}
 function dayDiff(a,b){return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5)}
-const MON=['जन','फ़र','मार्च','अप्रै','मई','जून','जुला','अग','सित','अक्टू','नव','दिस'];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function dShow(s){if(!s)return '';const p=s.split('-');return (+p[2])+' '+MON[+p[1]-1]+' '+p[0]}
 function rupee(n){n=Math.round(Math.abs(n)*100)/100;return '₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2})}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function ago(s){if(!s)return '';const n=dayDiff(s,today());if(n<=0)return 'आज';if(n===1)return 'कल';if(n<31)return n+' दिन पहले';const m=Math.floor(n/30);return m<12?m+' महीने पहले':Math.floor(n/365)+' साल पहले'}
+function ago(s){if(!s)return '';const n=dayDiff(s,today());if(n<=0)return 'Today';if(n===1)return 'Yesterday';if(n<31)return n+' days ago';const m=Math.floor(n/30);return m<12?m+(m===1?' month ago':' months ago'):Math.floor(n/365)+' yr ago'}
 let tT;
 function toast(msg,btnTxt,fn){const t=$('toast');t.innerHTML=esc(msg)+(btnTxt?` <button id="toastBtn">${esc(btnTxt)}</button>`:'');t.style.display='block';
   if(btnTxt)$('toastBtn').onclick=()=>{t.style.display='none';fn()};clearTimeout(tT);tT=setTimeout(()=>t.style.display='none',btnTxt?6000:2400)}
@@ -364,7 +379,7 @@ function cleanMob(s){return String(s||'').replace(/[०-९]/g,d=>'०१२३�
 
 /* ---------- data ---------- */
 let DB=null;
-function blank(){return {v:2,shop:'Ankush Kirana',upi:'',pinHash:'',lastBackup:0,seq:1,parties:[]}}
+function blank(){return {v:2,shop:'Ankush Kirana',upi:'',myMob:'',pinHash:'',lastBackup:0,autoBk:true,seq:1,parties:[]}}
 function load(){
   try{DB=JSON.parse(localStorage.getItem(LS2)||'null')}catch(e){DB=null}
   if(!DB||!Array.isArray(DB.parties)){
@@ -387,7 +402,7 @@ function migrateV1(old){
     DB.parties.push(p);
   });
 }
-function save(){localStorage.setItem(LS2,JSON.stringify(DB))}
+function save(){localStorage.setItem(LS2,JSON.stringify(DB));queueAutoSnap()}
 function P(id){return DB.parties.find(p=>p.id===+id)}
 function bal(p){return Math.round(p.entries.reduce((s,e)=>s+(e.t==='gave'?e.amt:-e.amt),0)*100)/100}
 function lastDate(p){let m='';p.entries.forEach(e=>{if(e.date>m)m=e.date});return m||ymd(new Date(p.created||Date.now()))}
@@ -420,7 +435,7 @@ function route(){
 window.addEventListener('hashchange',route);
 
 /* ---------- HOME ---------- */
-const FILTERS=[['all','सभी'],['get','मिलेंगे'],['give','देने हैं'],['due','वसूली तारीख'],['clear','चुकता']];
+const FILTERS=[['all','All'],['get','You will get'],['give','You will give'],['due','Due date'],['clear','Settled']];
 function setKind(k){kind=k;filt='all';renderHome()}
 function setFilt(f){filt=f;renderHome()}
 function renderHome(){
@@ -429,16 +444,16 @@ function renderHome(){
   let get=0,give=0,tg=0,tr=0;const t=today();
   DB.parties.forEach(p=>{const b=bal(p);if(b>0)get+=b;else give-=b;p.entries.forEach(e=>{if(e.date===t){if(e.t==='gave')tg+=e.amt;else tr+=e.amt}})});
   $('sGet').textContent=rupee(get);$('sGive').textContent=rupee(give);
-  $('sToday').textContent=`आज: दिए ${rupee(tg)} · मिले ${rupee(tr)}`;
+  $('sToday').textContent=`Today: Gave ${rupee(tg)} · Got ${rupee(tr)}`;
   const nc=DB.parties.filter(p=>p.kind==='c').length, ns=DB.parties.length-nc;
-  $('tabC').textContent=`ग्राहक (${nc})`;$('tabS').textContent=`सप्लायर (${ns})`;
-  $('fabAdd').textContent=kind==='c'?'＋ ग्राहक जोड़ें':'＋ सप्लायर जोड़ें';
+  $('tabC').textContent=`Customers (${nc})`;$('tabS').textContent=`Suppliers (${ns})`;
+  $('fabAdd').textContent=kind==='c'?'＋ Add Customer':'＋ Add Supplier';
   let bn='';
   const dueN=DB.parties.filter(p=>p.kind==='c'&&p.due&&p.due<=t&&bal(p)>0).length;
-  if(dueN)bn+=`<div class="banner warn" onclick="kind='c';setFilt('due')">⏰ <span class="grow">${dueN} ग्राहक की वसूली तारीख आज या पहले की है</span>›</div>`;
+  if(dueN)bn+=`<div class="banner warn" onclick="kind='c';setFilt('due')">⏰ <span class="grow">${dueN} customer${dueN>1?'s':''} due today or earlier</span>›</div>`;
   const hasData=DB.parties.some(p=>p.entries.length);
-  if(hasData&&Date.now()-(DB.lastBackup||0)>7*864e5)bn+=`<div class="banner warn" onclick="exportBackup()">💾 <span class="grow">${DB.lastBackup?'7 दिन से backup नहीं लिया':'अभी तक backup नहीं लिया'} · अभी लें</span>›</div>`;
-  if(kind==='c'&&DB.parties.some(p=>p.kind==='c'&&bal(p)>0))bn+=`<div class="banner info" onclick="openBulk()">📢 <span class="grow">सबको Reminder भेजें</span>›</div>`;
+  if(hasData&&Date.now()-effLastBk()>7*864e5)bn+=`<div class="banner warn" onclick="exportBackup()">💾 <span class="grow">${DB.lastBackup?'No backup for 7 days':'No backup taken yet'} · Take now</span>›</div>`;
+  if(kind==='c'&&DB.parties.some(p=>p.kind==='c'&&bal(p)>0))bn+=`<div class="banner info" onclick="openBulk()">📢 <span class="grow">Send reminder to everyone</span>›</div>`;
   $('banners').innerHTML=bn;
   $('filters').innerHTML=FILTERS.map(([k,l])=>`<button class="chip ${filt===k?'on':''}" onclick="setFilt('${k}')">${l}</button>`).join('');
   const q=$('q').value.trim().toLowerCase(), so=$('sortSel').value;
@@ -454,9 +469,9 @@ function renderHome(){
     if(so==='old')arr.sort((a,b)=>{const x=pendingSince(a.p)||'9999',y=pendingSince(b.p)||'9999';return x<y?-1:x>y?1:0});
     if(so==='name')arr.sort((a,b)=>a.p.name.localeCompare(b.p.name));
   }
-  if(!arr.length){$('plist').innerHTML=`<div class="empty">${DB.parties.some(p=>p.kind===kind)?'कुछ नहीं मिला':(kind==='c'?'अभी कोई ग्राहक नहीं।<br>नीचे <b>＋ ग्राहक जोड़ें</b> दबाएँ।':'अभी कोई सप्लायर नहीं।<br>नीचे <b>＋ सप्लायर जोड़ें</b> दबाएँ।')}</div>`;return}
+  if(!arr.length){$('plist').innerHTML=`<div class="empty">${DB.parties.some(p=>p.kind===kind)?'Nothing found':(kind==='c'?'No customers yet.<br>Tap <b>＋ Add Customer</b> below.':'No suppliers yet.<br>Tap <b>＋ Add Supplier</b> below.')}</div>`;return}
   $('plist').innerHTML=arr.map(({p,b})=>{
-    const lbl=b>0?'मिलेंगे':b<0?'देने हैं':'चुकता ✔';
+    const lbl=b>0?'You will get':b<0?'You will give':'Settled ✔';
     const due=p.due&&b>0?`<span class="duebadge">${p.due<=t?'⏰ ':''}${dShow(p.due)}</span>`:'';
     return `<button class="item" onclick="go('#/p/${p.id}')">
       <div class="av">${esc((p.name.trim()[0]||'?').toUpperCase())}</div>
@@ -467,7 +482,7 @@ function renderHome(){
 
 /* ---------- add / edit party ---------- */
 let spK='c', spEdit=null;
-function spKind(k){spK=k;$('spC').classList.toggle('on',k==='c');$('spS').classList.toggle('on',k==='s');$('spTitle').textContent=spEdit?'खाता बदलें':(k==='c'?'नया ग्राहक':'नया सप्लायर')}
+function spKind(k){spK=k;$('spC').classList.toggle('on',k==='c');$('spS').classList.toggle('on',k==='s');$('spTitle').textContent=spEdit?'Edit account':(k==='c'?'New Customer':'New Supplier')}
 function openAddParty(){spEdit=null;spKind(kind);$('spName').value=$('q').value.trim();$('spMob').value='';$('spDel').classList.add('hidden');
   $('spContact').classList.remove('hidden');$('shParty').classList.remove('hidden');setTimeout(()=>$('spName').focus(),100)}
 function openEditParty(){const p=P(curP);spEdit=p.id;spKind(p.kind);$('spName').value=p.name;$('spMob').value=p.mobile||'';$('spDel').classList.remove('hidden');$('spContact').classList.add('hidden');$('shParty').classList.remove('hidden')}
@@ -476,16 +491,16 @@ function fillContact(name,tel){
   const mob=cleanMob(tel);
   if(name)$('spName').value=String(name).trim();
   if(mob)$('spMob').value=mob;
-  if(tel&&mob.length!==10)toast('इस contact का नंबर 10 अंक का नहीं है, एक बार देख लें');
-  else if(name||mob)toast('✔ Contact आ गया: '+(name||mob));
+  if(tel&&mob.length!==10)toast('This contact\'s number is not 10 digits, please check');
+  else if(name||mob)toast('✔ Contact added: '+(name||mob));
 }
 async function pickContact(){
   if(window.ANVContacts&&typeof ANVContacts.pick==='function'){
     window.onAnvContact=(c,err)=>{window.onAnvContact=null;
       if(c)fillContact(c.name,c.phone);
-      else if(err==='nopicker')toast('इस phone में contact list नहीं खुली');
-      else if(err&&err!=='cancel')toast('Contact नहीं पढ़ पाए, फिर से चुनें');};
-    try{ANVContacts.pick()}catch(e){toast('Contact list नहीं खुली')}
+      else if(err==='nopicker')toast('Contact list did not open on this phone');
+      else if(err&&err!=='cancel')toast('Could not read the contact, please pick again');};
+    try{ANVContacts.pick()}catch(e){toast('Contact list did not open')}
     return;
   }
   if(navigator.contacts&&navigator.contacts.select){
@@ -494,57 +509,57 @@ async function pickContact(){
       return;
     }catch(e){}
   }
-  if(/\bwv\b/.test(navigator.userAgent))toast('Contacts के लिए APK Factory से नया APK बनाकर install करें');
-  else toast('इस browser में contact list नहीं खुलती, नाम और नंबर हाथ से लिखें');
+  if(/\bwv\b/.test(navigator.userAgent))toast('For Contacts, build and install the new APK from APK Factory');
+  else toast('This browser cannot open contacts, please type name and number');
 }
 function saveParty(){
   const name=$('spName').value.trim(), mob=cleanMob($('spMob').value);
-  if(!name)return toast('नाम लिखें');
-  if($('spMob').value.trim()&&mob.length!==10)return toast('Mobile नंबर 10 अंक का हो');
+  if(!name)return toast('Enter name');
+  if($('spMob').value.trim()&&mob.length!==10)return toast('Mobile number must be 10 digits');
   const same=DB.parties.find(p=>p.id!==spEdit&&p.kind===spK&&p.name.trim().toLowerCase()===name.toLowerCase());
-  if(same&&!confirm(`"${same.name}" नाम का खाता पहले से है। फिर भी नया बनाएँ?`))return;
-  if(spEdit){const p=P(spEdit);p.name=name;p.mobile=mob;p.kind=spK;save();closeSheet('shParty');renderParty();toast('✔ खाता बदल गया');return}
+  if(same&&!confirm(`An account named "${same.name}" already exists. Create a new one anyway?`))return;
+  if(spEdit){const p=P(spEdit);p.name=name;p.mobile=mob;p.kind=spK;save();closeSheet('shParty');renderParty();toast('✔ Account updated');return}
   const p={id:DB.seq++,kind:spK,name,mobile:mob,due:'',created:Date.now(),entries:[]};
   DB.parties.push(p);save();closeSheet('shParty');$('q').value='';kind=spK;go('#/p/'+p.id);
 }
 async function delParty(){const p=P(spEdit);
-  if(!confirm(`${p.name} का पूरा खाता और सारी entries हटानी हैं? ये वापस नहीं आएँगी।`))return;
+  if(!confirm(`Delete ${p.name}'s whole account and all entries? This cannot be undone.`))return;
   for(const e of p.entries)if(e.photo)await photoDel(e.id);
-  DB.parties=DB.parties.filter(x=>x.id!==p.id);save();closeSheet('shParty');toast('खाता हटाया गया');go('#/');}
+  DB.parties=DB.parties.filter(x=>x.id!==p.id);save();closeSheet('shParty');toast('Account deleted');go('#/');}
 function closeSheet(id){$(id).classList.add('hidden')}
 document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('sheet'))e.target.classList.add('hidden')});
 
 /* ---------- PARTY page ---------- */
 function balText(p,b){
-  if(b===0)return ['हिसाब चुकता ✔',''];
-  return b>0?['आपको मिलेंगे','give']:['आपको देने हैं','get'];
+  if(b===0)return ['Settled ✔',''];
+  return b>0?['You will get','give']:['You will give','get'];
 }
 function renderParty(){
   const p=P(curP);if(!p)return go('#/');
   const b=bal(p);
   $('pAv').textContent=(p.name.trim()[0]||'?').toUpperCase();$('pName').textContent=p.name;
-  $('pMob').textContent=(p.kind==='c'?'ग्राहक':'सप्लायर')+(p.mobile?' · 📱 '+p.mobile:' · नंबर नहीं');
+  $('pMob').textContent=(p.kind==='c'?'Customer':'Supplier')+(p.mobile?' · 📱 '+p.mobile:' · No number');
   const bt=balText(p,b);$('pBalLbl').textContent=bt[0];$('pBal').textContent=rupee(b);$('pBal').className='num '+bt[1];
-  $('pDue').innerHTML=p.due?`📅 <span class="grow">वसूली की तारीख: <b>${dShow(p.due)}</b>${p.due<=today()&&b>0?' <span class="duebadge">⏰ आज/निकल गई</span>':''}</span><span class="small muted">बदलें</span>`:`📅 <span class="grow">वसूली की तारीख तय करें</span><span class="small muted">＋</span>`;
+  $('pDue').innerHTML=p.due?`📅 <span class="grow">Collection date: <b>${dShow(p.due)}</b>${p.due<=today()&&b>0?' <span class="duebadge">⏰ Due</span>':''}</span><span class="small muted">Change</span>`:`📅 <span class="grow">Set collection date</span><span class="small muted">＋</span>`;
   $('pDue').classList.toggle('hidden',p.kind!=='c');
   const es=sortedEntries(p);let run=0;const runs={};es.forEach(e=>{run=Math.round((run+(e.t==='gave'?e.amt:-e.amt))*100)/100;runs[e.id]=run});
-  if(!es.length){$('elist').innerHTML='<div class="empty">अभी कोई entry नहीं।<br>नीचे <b>आपने दिए</b> या <b>आपको मिले</b> दबाएँ।</div>';return}
+  if(!es.length){$('elist').innerHTML='<div class="empty">No entries yet.<br>Tap <b>You Got</b> or <b>You Gave</b> below.</div>';return}
   $('elist').innerHTML=es.reverse().map(e=>{const r=runs[e.id];
     return `<div class="ent" onclick="go('#/e/${p.id}/edit/${e.id}')">
-      <div class="d">${dShow(e.date)}<small>बाकी: ${rupee(r)}${r>0?' मिलेंगे':r<0?' देने':''}${e.photo?' · 📷':''}</small>${e.note?`<em>${esc(e.note)}</em>`:''}</div>
-      <div class="c ${e.t==='gave'?'give':''}">${e.t==='gave'?rupee(e.amt):''}</div>
+      <div class="d">${dShow(e.date)}<small>Bal: ${rupee(r)}${r>0?' get':r<0?' give':''}${e.photo?' · 📷':''}</small>${e.note?`<em>${esc(e.note)}</em>`:''}</div>
       <div class="c ${e.t==='got'?'get':''}">${e.t==='got'?rupee(e.amt):''}</div>
+      <div class="c ${e.t==='gave'?'give':''}">${e.t==='gave'?rupee(e.amt):''}</div>
     </div>`}).join('');
 }
 function callParty(){const p=P(curP);if(!p.mobile)return noMob();openExt('tel:+91'+p.mobile)}
-function noMob(){toast('इस खाते में mobile नंबर नहीं है','✎ जोड़ें',openEditParty)}
+function noMob(){toast('No mobile number in this account','✎ Add',openEditParty)}
 
 /* ---------- due date ---------- */
 function openDue(){const p=P(curP);const t=today();
-  const opts=[['कल',addDays(t,1)],['3 दिन',addDays(t,3)],['1 हफ़्ता',addDays(t,7)],['15 दिन',addDays(t,15)],['1 महीना',addDays(t,30)]];
+  const opts=[['Tomorrow',addDays(t,1)],['3 days',addDays(t,3)],['1 week',addDays(t,7)],['15 days',addDays(t,15)],['1 month',addDays(t,30)]];
   $('dueChips').innerHTML=opts.map(([l,d])=>`<button class="chip" onclick="setDue('${d}')">${l}</button>`).join('');
   $('dueIn').value=p.due||addDays(t,7);$('shDue').classList.remove('hidden')}
-function setDue(d){const p=P(curP);p.due=d||'';save();closeSheet('shDue');renderParty();toast(d?'📅 वसूली तारीख: '+dShow(d):'तारीख हटाई')}
+function setDue(d){const p=P(curP);p.due=d||'';save();closeSheet('shDue');renderParty();toast(d?'📅 Collection date: '+dShow(d):'Date removed')}
 
 /* ---------- messages ---------- */
 function upiLine(){return DB.upi?`\nUPI से भेज सकते हैं: ${DB.upi}`:''}
@@ -562,14 +577,30 @@ function sendWA(p,text){if(!p.mobile)return noMob();openExt(`https://wa.me/91${p
 function remindWA(){const p=P(curP);sendWA(p,remindText(p))}
 function remindSMS(){const p=P(curP);if(!p.mobile)return noMob();openExt(`sms:+91${p.mobile}?body=${encodeURIComponent(remindText(p))}`)}
 
+/* ---------- बाकी उधार की पूरी लिस्ट (अपने WhatsApp पर) ---------- */
+function pendingListText(){
+  const arr=DB.parties.filter(p=>p.kind==='c'&&bal(p)>0).sort((a,b)=>bal(b)-bal(a));
+  const tot=arr.reduce((s,p)=>s+bal(p),0);
+  let t=`📒 *${DB.shop}* · Pending udhaar list\n${dShow(today())}\n\n`;
+  if(!arr.length)return t+'No customer has pending udhaar 🎉';
+  arr.forEach((p,i)=>{const ps=pendingSince(p);t+=`${i+1}. ${p.name} — *${rupee(bal(p))}*${ps?` (since ${dShow(ps)})`:''}${p.mobile?' · '+p.mobile:''}\n`});
+  t+=`\nCustomers: ${arr.length}\n*Total pending: ${rupee(tot)}*`;
+  return t;
+}
+function sendMyList(){
+  if(!DB.myMob){$('myMobIn').value='';$('shMyMob').classList.remove('hidden');setTimeout(()=>$('myMobIn').focus(),100);return}
+  openExt(`https://wa.me/91${DB.myMob}?text=${encodeURIComponent(pendingListText())}`);
+}
+function saveMyMob(){const m=cleanMob($('myMobIn').value);if(m.length!==10)return toast('Enter a 10-digit number');DB.myMob=m;save();closeSheet('shMyMob');sendMyList()}
+
 /* ---------- bulk reminder ---------- */
 const sentNow=new Set();
 function openBulk(){
   const arr=DB.parties.filter(p=>p.kind==='c'&&bal(p)>0).sort((a,b)=>bal(b)-bal(a));
-  $('bulkList').innerHTML=arr.length?arr.map(p=>{const ps=pendingSince(p);return `<div class="rrow"><div class="grow"><b>${esc(p.name)}</b><small>${rupee(bal(p))}${ps?' · '+ago(ps)+' से':''}${p.mobile?'':' · नंबर नहीं'}</small></div>
-    <button class="btn ${sentNow.has(p.id)?'light':'dark'} sm" ${p.mobile?'':'disabled'} onclick="bulkSend(${p.id},this)">${sentNow.has(p.id)?'✔ भेजा':'💬 भेजें'}</button></div>`}).join(''):'<div class="empty">किसी पर बाकी नहीं 🎉</div>';
+  $('bulkList').innerHTML=arr.length?arr.map(p=>{const ps=pendingSince(p);return `<div class="rrow"><div class="grow"><b>${esc(p.name)}</b><small>${rupee(bal(p))}${ps?' · since '+dShow(ps):''}${p.mobile?'':' · No number'}</small></div>
+    <button class="btn ${sentNow.has(p.id)?'light':'dark'} sm" ${p.mobile?'':'disabled'} onclick="bulkSend(${p.id},this)">${sentNow.has(p.id)?'✔ Sent':'💬 Send'}</button></div>`}).join(''):'<div class="empty">Nobody has pending udhaar 🎉</div>';
   $('shBulk').classList.remove('hidden')}
-function bulkSend(id,btn){const p=P(id);sentNow.add(id);btn.textContent='✔ भेजा';btn.className='btn light sm';sendWA(p,remindText(p))}
+function bulkSend(id,btn){const p=P(id);sentNow.add(id);btn.textContent='✔ Sent';btn.className='btn light sm';sendWA(p,remindText(p))}
 
 /* ---------- ENTRY ---------- */
 function openEntry(t){go(`#/e/${curP}/${t}`)}
@@ -577,14 +608,14 @@ async function showEntry(mode,eid){
   const p=P(curP);curE=null;ePhoto=null;ePhotoChanged=false;
   if(mode==='edit'){curE=p.entries.find(e=>e.id===+eid);if(!curE)return go('#/p/'+p.id);eType=curE.t}else eType=mode==='got'?'got':'gave';
   showView('vEntry');
-  $('eTitle').textContent=eType==='gave'?(p.kind==='c'?'आपने दिए (उधार)':'आपने दिए (भुगतान)'):(p.kind==='c'?'आपको मिले (जमा)':'आपको मिले (माल / उधार)');
+  $('eTitle').textContent=eType==='gave'?(p.kind==='c'?'You Gave (credit)':'You Gave (payment)'):(p.kind==='c'?'You Got (payment)':'You Got (goods / credit)');
   $('eTitle').className=eType==='gave'?'give':'get';
-  $('eWho').textContent=p.name+(curE?' · entry बदलें':'');
+  $('eWho').textContent=p.name+(curE?' · edit entry':'');
   $('eSave').className='btn full '+(eType==='gave'?'givebtn':'getbtn');
   $('eAmt').value=curE?curE.amt:'';$('eNote').value=curE?curE.note:'';$('eDate').value=curE?curE.date:today();
   $('eDel').classList.toggle('hidden',!curE);calcPreview();
-  $('ePhotoBox').innerHTML='📷 बिल की फ़ोटो जोड़ें (ज़रूरी नहीं)';
-  if(curE&&curE.photo){const d=await photoGet(curE.id);if(d){ePhoto=d;$('ePhotoBox').innerHTML=`<img src="${d}" alt="बिल">`}}
+  $('ePhotoBox').innerHTML='📷 Add bill photo (optional)';
+  if(curE&&curE.photo){const d=await photoGet(curE.id);if(d){ePhoto=d;$('ePhotoBox').innerHTML=`<img src="${d}" alt="bill">`}}
   if(!curE)setTimeout(()=>$('eAmt').focus(),150);
 }
 function evalAmt(s){
@@ -598,22 +629,22 @@ function pickPhoto(inp){const f=inp.files[0];inp.value='';if(!f)return;
   const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{
     const m=900,sc=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');
     c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    ePhoto=c.toDataURL('image/jpeg',0.6);ePhotoChanged=true;$('ePhotoBox').innerHTML=`<img src="${ePhoto}" alt="बिल">`};img.src=rd.result};rd.readAsDataURL(f)}
+    ePhoto=c.toDataURL('image/jpeg',0.6);ePhotoChanged=true;$('ePhotoBox').innerHTML=`<img src="${ePhoto}" alt="bill">`};img.src=rd.result};rd.readAsDataURL(f)}
 async function saveEntry(){
   const p=P(curP);const amt=evalAmt($('eAmt').value);
-  if(!(amt>0))return toast('सही रक़म डालें');
+  if(!(amt>0))return toast('Enter a valid amount');
   const note=$('eNote').value.trim(), date=$('eDate').value||today();
   let e=curE;const isNew=!e;
   if(e){e.amt=amt;e.note=note;e.date=date}
   else{e={id:DB.seq++,t:eType,amt,note,date,ts:Date.now(),photo:false};p.entries.push(e)}
   if(ePhotoChanged&&ePhoto){e.photo=await photoPut(e.id,ePhoto)}
   save();back();
-  setTimeout(()=>{if(isNew)toast(`✔ ${rupee(amt)} ${eType==='gave'?'दिए':'मिले'} लिखा`,p.mobile?'💬 भेजें':'',()=>sendWA(p,entryText(p,e)));else toast('✔ entry बदल गई')},250);
+  setTimeout(()=>{if(isNew)toast(`✔ ${eType==='gave'?'Gave':'Got'} ${rupee(amt)} saved`,p.mobile?'💬 Send':'',()=>sendWA(p,entryText(p,e)));else toast('✔ Entry updated')},250);
 }
 async function delEntry(){const p=P(curP);if(!curE)return;
-  if(!confirm(`${rupee(curE.amt)} की ये entry हटानी है?`))return;
+  if(!confirm(`Delete this ${rupee(curE.amt)} entry?`))return;
   if(curE.photo)await photoDel(curE.id);
-  const id=curE.id;p.entries=p.entries.filter(e=>e.id!==id);save();back();setTimeout(()=>toast('entry हटाई गई'),250)}
+  const id=curE.id;p.entries=p.entries.filter(e=>e.id!==id);save();back();setTimeout(()=>toast('Entry deleted'),250)}
 
 /* ---------- statement ---------- */
 function openStatement(){const p=P(curP);$('stmtInfo').textContent=`${p.name} · ${p.entries.length} entries · ${balText(p,bal(p))[0]} ${rupee(bal(p))}`;$('shStmt').classList.remove('hidden')}
@@ -625,19 +656,19 @@ function stmtWA(){const p=P(curP);const es=sortedEntries(p);const last=es.slice(
   closeSheet('shStmt');sendWA(p,t)}
 function downloadFile(name,content,mime){const blob=new Blob([content],{type:mime});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 function docHTML(title,body){return `<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
-<style>body{font-family:system-ui,sans-serif;margin:20px;color:#1F2226}h1{font-size:20px;margin:0}h2{font-size:15px;margin:4px 0 0;color:#5A6068}table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid #D5D9DE;padding:6px 8px;text-align:left}th{background:#E9EBEE}td.n{text-align:right}.g{color:#B3261E}.r{color:#1E6B3A}.top{border-bottom:3px solid #D9A833;padding-bottom:8px;margin-bottom:12px}.tot{margin-top:12px;font-size:15px;font-weight:700}button{margin-top:16px;padding:10px 16px;font-size:15px}@media print{button{display:none}}</style></head>
+<style>body{font-family:system-ui,sans-serif;margin:20px;color:#1F2226}h1{font-size:20px;margin:0}h2{font-size:15px;margin:4px 0 0;color:#5A6068}table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid #D5D9DE;padding:6px 8px;text-align:left}th{background:#E9EBEE}td.n{text-align:right}.g{color:#1E6B3A}.r{color:#B3261E}.top{border-bottom:3px solid #D9A833;padding-bottom:8px;margin-bottom:12px}.tot{margin-top:12px;font-size:15px;font-weight:700}button{margin-top:16px;padding:10px 16px;font-size:15px}@media print{button{display:none}}</style></head>
 <body>${body}<button onclick="window.print()">🖨 Print / PDF</button></body></html>`}
 function stmtFile(){const p=P(curP);const es=sortedEntries(p);let run=0;const [g,r]=totals(es);
-  const rows=es.map(e=>{run=Math.round((run+(e.t==='gave'?e.amt:-e.amt))*100)/100;return `<tr><td>${dShow(e.date)}</td><td>${esc(e.note)}</td><td class="n g">${e.t==='gave'?rupee(e.amt):''}</td><td class="n r">${e.t==='got'?rupee(e.amt):''}</td><td class="n">${rupee(run)}${run>0?' मिलेंगे':run<0?' देने':''}</td></tr>`}).join('');
+  const rows=es.map(e=>{run=Math.round((run+(e.t==='gave'?e.amt:-e.amt))*100)/100;return `<tr><td>${dShow(e.date)}</td><td>${esc(e.note)}</td><td class="n r">${e.t==='got'?rupee(e.amt):''}</td><td class="n g">${e.t==='gave'?rupee(e.amt):''}</td><td class="n">${rupee(run)}${run>0?' मिलेंगे':run<0?' देने':''}</td></tr>`}).join('');
   const b=bal(p);
   const body=`<div class="top"><h1>📒 ${esc(DB.shop)}</h1><h2>${esc(p.name)}${p.mobile?' · '+p.mobile:''} · Statement (${dShow(today())})</h2></div>
-<table><tr><th>तारीख</th><th>बात</th><th>आपने दिए</th><th>आपको मिले</th><th>बाकी</th></tr>${rows||'<tr><td colspan="5">कोई entry नहीं</td></tr>'}</table>
+<table><tr><th>तारीख</th><th>बात</th><th>आपको मिले</th><th>आपने दिए</th><th>बाकी</th></tr>${rows||'<tr><td colspan="5">कोई entry नहीं</td></tr>'}</table>
 <div class="tot">कुल दिए: ${rupee(g)} · कुल मिले: ${rupee(r)}<br>${b>0?'आपको मिलेंगे: '+rupee(b):b<0?'आपको देने हैं: '+rupee(b):'हिसाब चुकता ✔'}</div>`;
-  closeSheet('shStmt');downloadFile(`statement-${p.name.replace(/[^\w\u0900-\u097F]+/g,'-')}-${today()}.html`,docHTML('Statement '+p.name,body),'text/html');toast('⬇ Statement file download हुई')}
+  closeSheet('shStmt');downloadFile(`statement-${p.name.replace(/[^\w\u0900-\u097F]+/g,'-')}-${today()}.html`,docHTML('Statement '+p.name,body),'text/html');toast('⬇ Statement file downloaded')}
 
 /* ---------- REPORT ---------- */
 let rRange='month', rKind='a';
-const RANGES=[['today','आज'],['yday','कल'],['week','इस हफ़्ते'],['month','इस महीने'],['lmonth','पिछला महीना'],['all','सब'],['custom','तारीख चुनें']];
+const RANGES=[['today','Today'],['yday','Yesterday'],['week','This week'],['month','This month'],['lmonth','Last month'],['all','All'],['custom','Pick dates']];
 function rBounds(){const t=today(),d=new Date();
   if(rRange==='today')return [t,t];
   if(rRange==='yday'){const y=addDays(t,-1);return [y,y]}
@@ -655,54 +686,91 @@ function renderReport(){
   ['A','C','S'].forEach(x=>$('rk'+x).classList.toggle('on',x.toLowerCase()===rKind));
   $('rRanges').innerHTML=RANGES.map(([k,l])=>`<button class="chip ${rRange===k?'on':''}" onclick="setRange('${k}')">${l}</button>`).join('');
   $('rCustom').classList.toggle('hidden',rRange!=='custom');
-  const [f,t]=rBounds();$('rRangeTxt').textContent=rRange==='all'?'शुरू से अब तक':(f===t?dShow(f):dShow(f)+' से '+dShow(t));
+  const [f,t]=rBounds();$('rRangeTxt').textContent=rRange==='all'?'All time':(f===t?dShow(f):dShow(f)+' to '+dShow(t));
   const rows=reportRows();const [g,r]=totals(rows.map(x=>x.e));
   $('rGave').textContent=rupee(g);$('rGot').textContent=rupee(r);$('rCnt').textContent=rows.length;
-  $('rlist').innerHTML=rows.length?rows.slice(0,300).map(({p,e})=>`<div class="rrow" onclick="go('#/p/${p.id}')"><div class="grow"><b>${esc(p.name)}</b><small>${dShow(e.date)}${e.note?' · '+esc(e.note):''}</small></div><b class="${e.t==='gave'?'give':'get'}">${e.t==='gave'?'दिए ':'मिले '}${rupee(e.amt)}</b></div>`).join('')+(rows.length>300?`<div class="empty small">पहली 300 entries दिख रही हैं, पूरी list Excel file में।</div>`:''):'<div class="empty">इस समय में कोई entry नहीं</div>';
+  $('rlist').innerHTML=rows.length?rows.slice(0,300).map(({p,e})=>`<div class="rrow" onclick="go('#/p/${p.id}')"><div class="grow"><b>${esc(p.name)}</b><small>${dShow(e.date)}${e.note?' · '+esc(e.note):''}</small></div><b class="${e.t==='gave'?'give':'get'}">${e.t==='gave'?'Gave ':'Got '}${rupee(e.amt)}</b></div>`).join('')+(rows.length>300?`<div class="empty small">Showing first 300 entries, full list is in the Excel file.</div>`:''):'<div class="empty">No entries in this period</div>';
 }
 function csvCell(s){s=String(s==null?'':s);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
-function exportCSV(){const rows=reportRows().reverse();let c='\ufeffतारीख,नाम,खाता,mobile,आपने दिए,आपको मिले,बात\n';
-  rows.forEach(({p,e})=>{c+=[e.date,p.name,p.kind==='c'?'ग्राहक':'सप्लायर',p.mobile,e.t==='gave'?e.amt:'',e.t==='got'?e.amt:'',e.note].map(csvCell).join(',')+'\n'});
-  downloadFile(`udhaar-report-${today()}.csv`,c,'text/csv');toast('⬇ Excel (CSV) file download हुई')}
+function exportCSV(){const rows=reportRows().reverse();let c='\ufeffDate,Name,Type,Mobile,You Got,You Gave,Note\n';
+  rows.forEach(({p,e})=>{c+=[e.date,p.name,p.kind==='c'?'Customer':'Supplier',p.mobile,e.t==='got'?e.amt:'',e.t==='gave'?e.amt:'',e.note].map(csvCell).join(',')+'\n'});
+  downloadFile(`udhaar-report-${today()}.csv`,c,'text/csv');toast('⬇ Excel (CSV) file downloaded')}
 function reportFile(){const rows=reportRows().reverse();const [g,r]=totals(rows.map(x=>x.e));
-  const tr=rows.map(({p,e})=>`<tr><td>${dShow(e.date)}</td><td>${esc(p.name)}</td><td>${esc(e.note)}</td><td class="n g">${e.t==='gave'?rupee(e.amt):''}</td><td class="n r">${e.t==='got'?rupee(e.amt):''}</td></tr>`).join('');
-  const body=`<div class="top"><h1>📒 ${esc(DB.shop)} · Report</h1><h2>${esc($('rRangeTxt').textContent)}</h2></div><table><tr><th>तारीख</th><th>नाम</th><th>बात</th><th>आपने दिए</th><th>आपको मिले</th></tr>${tr||'<tr><td colspan="5">कोई entry नहीं</td></tr>'}</table><div class="tot">कुल दिए: ${rupee(g)} · कुल मिले: ${rupee(r)}</div>`;
-  downloadFile(`udhaar-report-${today()}.html`,docHTML('Report',body),'text/html');toast('⬇ Report file download हुई')}
+  const tr=rows.map(({p,e})=>`<tr><td>${dShow(e.date)}</td><td>${esc(p.name)}</td><td>${esc(e.note)}</td><td class="n r">${e.t==='got'?rupee(e.amt):''}</td><td class="n g">${e.t==='gave'?rupee(e.amt):''}</td></tr>`).join('');
+  const body=`<div class="top"><h1>📒 ${esc(DB.shop)} · Report</h1><h2>${esc($('rRangeTxt').textContent)}</h2></div><table><tr><th>Date</th><th>Name</th><th>Note</th><th>You Got</th><th>You Gave</th></tr>${tr||'<tr><td colspan="5">No entries</td></tr>'}</table><div class="tot">Total got: ${rupee(r)} · Total gave: ${rupee(g)}</div>`;
+  downloadFile(`udhaar-report-${today()}.html`,docHTML('Report',body),'text/html');toast('⬇ Report file downloaded')}
 
 /* ---------- SETTINGS / BACKUP ---------- */
-function renderSettings(){$('stShop').value=DB.shop;$('stUpi').value=DB.upi||'';
-  $('stLastBk').textContent=DB.lastBackup?'आखिरी backup: '+dShow(ymd(new Date(DB.lastBackup))):'अभी तक backup नहीं लिया';
-  $('stPinTxt').innerHTML='App PIN lock<br><small class="muted">'+(DB.pinHash?'चालू है':'बंद है')+'</small>'}
-function saveSettings(){const s=$('stShop').value.trim();if(!s)return toast('दुकान का नाम लिखें');DB.shop=s;DB.upi=$('stUpi').value.trim();save();toast('✔ Save हुआ')}
+function renderSettings(){$('stShop').value=DB.shop;$('stUpi').value=DB.upi||'';$('stMyMob').value=DB.myMob||'';
+  $('stLastBk').textContent=DB.lastBackup?'Last backup: '+dShow(ymd(new Date(DB.lastBackup))):'No backup taken yet';
+  $('stPinTxt').innerHTML='App PIN lock<br><small class="muted">'+(DB.pinHash?'On':'Off')+'</small>';renderAutoBk()}
+function saveSettings(){const s=$('stShop').value.trim();if(!s)return toast('Enter shop name');
+  const mm=cleanMob($('stMyMob').value);if($('stMyMob').value.trim()&&mm.length!==10)return toast('Your WhatsApp number must be 10 digits');
+  DB.shop=s;DB.upi=$('stUpi').value.trim();DB.myMob=mm;save();toast('✔ Saved')}
 async function exportBackup(){const photos=await photoAll();
   downloadFile(`udhaar-khata-backup-${today()}.json`,JSON.stringify({app:'udhaar-khata',version:APP_VERSION,at:new Date().toISOString(),data:DB,photos}),'application/json');
-  DB.lastBackup=Date.now();save();toast('📤 Backup file download हुई');if(!$('vSettings').classList.contains('hidden'))renderSettings();else if(!$('vHome').classList.contains('hidden'))renderHome()}
+  DB.lastBackup=Date.now();save();toast('📤 Backup file downloaded');if(!$('vSettings').classList.contains('hidden'))renderSettings();else if(!$('vHome').classList.contains('hidden'))renderHome()}
 function importBackup(inp){const f=inp.files[0];inp.value='';if(!f)return;const rd=new FileReader();
-  rd.onload=async()=>{let j;try{j=JSON.parse(rd.result)}catch(e){return toast('❌ ये सही backup file नहीं है')}
+  rd.onload=async()=>{let j;try{j=JSON.parse(rd.result)}catch(e){return toast('❌ Not a valid backup file')}
     let d=null,photos={};
     if(j&&j.data&&Array.isArray(j.data.parties)){d=j.data;photos=j.photos||{}}
     else if(j&&Array.isArray(j.parties))d=j;
     else if(j&&Array.isArray(j.customers)){const keep=DB;DB=blank();migrateV1(j);d=DB;DB=keep}
-    if(!d)return toast('❌ ये सही backup file नहीं है');
-    if(!confirm(`Backup में ${d.parties.length} खाते हैं। अभी का सारा data इससे बदल जाएगा। आगे बढ़ें?`))return;
-    DB=Object.assign(blank(),d);save();for(const k in photos)await photoPut(k,photos[k]);toast('📥 Backup वापस आ गया');go('#/');
+    if(!d)return toast('❌ Not a valid backup file');
+    if(!confirm(`Backup has ${d.parties.length} accounts. All current data will be replaced. Continue?`))return;
+    DB=Object.assign(blank(),d);save();for(const k in photos)await photoPut(k,photos[k]);toast('📥 Backup restored');go('#/');
   };rd.readAsText(f)}
+
+/* ---------- Auto backup: हर रात 12 बजे ----------
+   नए APK में (ANVBackup): app हर बदलाव के बाद अपना backup phone को दे देता है, और phone
+   रात 12 बजे (app बंद हो तब भी) Download/UdhaarKhata/udhaar-khata-auto-तारीख.json बनाता है, आखिरी 7 रखता है.
+   पुराना APK / Chrome: दिन में पहली बार app खुलते ही (या 12 बजे खुला हो तो) backup file download. */
+const AB_DIR='UdhaarKhata',AB_PRE='udhaar-khata-auto',AB_KEEP=7,AB_KEY='uk_autobk_day';
+let abTimer=null;
+function hasNativeBk(){try{return !!(window.ANVBackup&&ANVBackup.available())}catch(e){return false}}
+function autoBkOn(){return DB.autoBk!==false}
+async function backupJSON(auto){const photos=await photoAll();return JSON.stringify({app:'udhaar-khata',version:APP_VERSION,at:new Date().toISOString(),auto:!!auto,data:DB,photos})}
+function queueAutoSnap(){if(!hasNativeBk())return;clearTimeout(abTimer);abTimer=setTimeout(autoSnap,3000)}
+async function autoSnap(){if(!hasNativeBk())return false;clearTimeout(abTimer);
+  try{if(!autoBkOn()){ANVBackup.off();return false}return !!ANVBackup.store(AB_DIR,AB_PRE,AB_KEEP,await backupJSON(true))}catch(e){return false}}
+function nativeLast(){try{return hasNativeBk()?(ANVBackup.last()||''):''}catch(e){return ''}}
+function effLastBk(){const n=nativeLast();const t=n?new Date(n.replace(' ','T')).getTime():0;return Math.max(DB.lastBackup||0,isNaN(t)?0:t)}
+async function autoBkCheck(){
+  if(hasNativeBk()||!autoBkOn()||!DB.parties.length)return;
+  const last=localStorage.getItem(AB_KEY)||'',t=today();
+  if(!last){localStorage.setItem(AB_KEY,t);return}
+  if(last>=t)return;
+  localStorage.setItem(AB_KEY,t);
+  downloadFile(`${AB_PRE}-${t}.json`,await backupJSON(true),'application/json');
+  DB.lastBackup=Date.now();save();toast('💾 Auto backup saved in Downloads')}
+function renderAutoBk(){if(!$('stAutoBk'))return;$('stAutoBk').checked=autoBkOn();let h;
+  if(!autoBkOn())h='Auto backup is off.';
+  else if(hasNativeBk()){const n=nativeLast();
+    h=`Saved in the phone's <b>Download/${AB_DIR}</b> folder, even when the app is closed. The last ${AB_KEEP} days are kept.<br>`+(n?`Last auto backup: <b>${dShow(n.slice(0,10))} ${n.slice(11)}</b>`:'First auto backup: tonight at 12 AM');
+  }else h=`This APK does not have the night backup yet. Until you install the new APK, a backup file downloads the first time you open the app each day.`;
+  $('stAutoInfo').innerHTML=h}
+async function toggleAutoBk(on){DB.autoBk=!!on;save();if(hasNativeBk())await autoSnap();renderAutoBk();toast(on?'✔ Auto backup on':'Auto backup off')}
+async function autoBkTest(){
+  if(!hasNativeBk())return exportBackup();
+  if(!autoBkOn())return toast('Turn on auto backup first');
+  const ok=await autoSnap();let n='';try{n=ok?ANVBackup.saveNow():''}catch(e){}
+  if(n){toast('✔ Saved: Download/'+AB_DIR+'/'+n);renderAutoBk()}else toast('❌ Could not save, please check storage')}
 
 /* ---------- PIN ---------- */
 async function hashPin(pin){const s='uk2:'+pin;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return 'd'+(h>>>0).toString(16)}}
 function openPinSet(){$('pinNew').value='';$('pinNew2').value='';$('pinOffBtn').classList.toggle('hidden',!DB.pinHash);$('shPin').classList.remove('hidden')}
-async function pinSave(){const a=$('pinNew').value,b=$('pinNew2').value;if(!/^\d{4}$/.test(a))return toast('4 अंक का PIN डालें');if(a!==b)return toast('दोनों PIN एक जैसे नहीं हैं');
-  DB.pinHash=await hashPin(a);save();closeSheet('shPin');renderSettings();toast('🔒 PIN लग गया')}
-function pinOff(){if(!confirm('PIN lock हटाना है?'))return;DB.pinHash='';save();closeSheet('shPin');renderSettings();toast('PIN हटाया')}
+async function pinSave(){const a=$('pinNew').value,b=$('pinNew2').value;if(!/^\d{4}$/.test(a))return toast('Enter a 4-digit PIN');if(a!==b)return toast('Both PINs do not match');
+  DB.pinHash=await hashPin(a);save();closeSheet('shPin');renderSettings();toast('🔒 PIN set')}
+function pinOff(){if(!confirm('Remove PIN lock?'))return;DB.pinHash='';save();closeSheet('shPin');renderSettings();toast('PIN removed')}
 let pinBuf='';
 function showLock(){$('lock').classList.remove('hidden');pinBuf='';drawDots();
   $('pinPad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button onclick="pinKey('${k}')">${k}</button>`:'<span></span>').join('')}
 function drawDots(){[...$('pinDots').children].forEach((d,i)=>d.classList.toggle('on',i<pinBuf.length))}
 async function pinKey(k){if(k==='⌫')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=k;drawDots();
-  if(pinBuf.length===4){const ok=(await hashPin(pinBuf))===DB.pinHash;pinBuf='';drawDots();if(ok)$('lock').classList.add('hidden');else toast('❌ ग़लत PIN')}}
+  if(pinBuf.length===4){const ok=(await hashPin(pinBuf))===DB.pinHash;pinBuf='';drawDots();if(ok)$('lock').classList.add('hidden');else toast('❌ Wrong PIN')}}
 
 /* ---------- ⟳ Refresh ---------- */
-async function hardRefresh(){toast('⟳ नया version ला रहे हैं…');
+async function hardRefresh(){toast('⟳ Getting latest version…');
   try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.update()}}catch(e){}
   try{if(window.caches){const ks=await caches.keys();for(const k of ks)await caches.delete(k)}}catch(e){}
   setTimeout(()=>location.replace(location.pathname+'?v='+Date.now()+(location.hash||'')),300)}
@@ -711,6 +779,8 @@ async function hardRefresh(){toast('⟳ नया version ला रहे ह�
 load();
 if(DB.pinHash)showLock();
 route();
+autoSnap();autoBkCheck();setInterval(autoBkCheck,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoBkCheck();else autoSnap()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
