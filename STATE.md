@@ -1,9 +1,14 @@
 # उधार खाता (UDHAAR-KHATA) — STATE
 
-**Current version:** v2.0.0 (2026-12-24)
+**Current version:** v2.0.1 (2026-12-24)
 **Live:** GitHub Pages → `index.html` (APK: apk-factory WebView isi URL ko kholta hai)
 
 ## Version history
+- **v2.0.1** (2026-12-24) — user report: "Contacts से चुनें" APK me nahi chala ("Contacts नहीं खुले")
+  - APK me ab apk-factory ka native bridge `ANVContacts.pick()` → phone ki contact list khulti hai, naam + number (10 ank, +91 hata ke) bhar jaata hai. Koi VCF/CSV file nahi
+  - Chrome me web Contact Picker; purane APK me sandesh "naya APK banao"
+  - Button hamesha dikhta hai
+  - PNG icons (icon-512.png, icon-192.png) manifest me, taaki APK Factory gold-silver icon le
 - **v2.0.0** (2026-12-24) — user request: market wale udhaar khata apps (Khatabook, OkCredit jaise) ke kaam, ShopSathi wale rang (silver mirror + gold mirror)
   - Bolkar entry (mic) puri tarah hataya
   - Grahak + Supplier alag tab; har khate me "Aapne diye" (laal) / "Aapko mile" (hara), har entry ke baad baaki
@@ -29,6 +34,7 @@
 - Balance = diye − mile; >0 = aapko milenge, <0 = aapko dene hain
 
 ## Decisions
+- Contacts ke liye naya APK zaroori (apk-factory feature-contacts-bridge / ANVContacts). Package com.ankushnewvision.udhaarkhata, same keystore → update par data bacha rehta hai
 - Licence sirf APK Factory me (user, 24 Dec 2026). `ak-owner-tool.html` ab is app ke kaam ka nahi (purani in-app key banata tha) — user kahe to hatana
 
 ## Pending / known issues

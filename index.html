@@ -7,9 +7,10 @@
 <title>उधार खाता</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* उधार खाता v2.0.0 — रंग ShopSathi वाले: silver mirror + gold mirror */
+/* उधार खाता v2.0.1 — रंग ShopSathi वाले: silver mirror + gold mirror */
 :root{
   --bg:#F6F7F8; --silver:#E9EBEE; --card:#FFFFFF; --line:#E1E4E8; --line2:#D5D9DE;
   --gold:#D9A833; --gold-l:#E8C25A; --gold-d:#8A6516; --gold-dd:#6E4F0E;
@@ -152,7 +153,7 @@ label.f small{font-weight:400;color:var(--muted)}
       <div class="logo">📒</div>
       <div class="brand">
         <b id="hShop">Ankush Kirana</b>
-        <small>उधार खाता · <span id="appVer">v2.0.0</span></small>
+        <small>उधार खाता · <span id="appVer">v2.0.1</span></small>
       </div>
       <button class="iconbtn" onclick="hardRefresh()" title="नया version लाएँ">⟳</button>
       <button class="iconbtn" onclick="go('#/settings')" title="Settings">⚙️</button>
@@ -333,14 +334,14 @@ label.f small{font-weight:400;color:var(--muted)}
 
 <script>
 /* ================================================================
-   उधार खाता v2.0.0 — Ankush Kirana
+   उधार खाता v2.0.1 — Ankush Kirana
    Market वाले उधार खाता apps जैसे काम: ग्राहक + सप्लायर खाते,
    आपने दिए / आपको मिले, वसूली की तारीख, WhatsApp/SMS reminder,
    Statement, Report, बिल फ़ोटो, PIN lock, backup. (बोलकर entry हटाई)
    Data: localStorage 'udhaarKhata_v2' (+ फ़ोटो IndexedDB 'uk_photos').
    v1 data ('udhaarKhata_v1') पहली बार अपने-आप v2 में आता है, v1 वैसा ही रहता है।
    ================================================================ */
-const APP_VERSION='v2.0.0';
+const APP_VERSION='v2.0.1';
 const LS2='udhaarKhata_v2', LS1='udhaarKhata_v1';
 const $=id=>document.getElementById(id);
 
@@ -468,9 +469,34 @@ function renderHome(){
 let spK='c', spEdit=null;
 function spKind(k){spK=k;$('spC').classList.toggle('on',k==='c');$('spS').classList.toggle('on',k==='s');$('spTitle').textContent=spEdit?'खाता बदलें':(k==='c'?'नया ग्राहक':'नया सप्लायर')}
 function openAddParty(){spEdit=null;spKind(kind);$('spName').value=$('q').value.trim();$('spMob').value='';$('spDel').classList.add('hidden');
-  $('spContact').classList.toggle('hidden',!(navigator.contacts&&navigator.contacts.select));$('shParty').classList.remove('hidden');setTimeout(()=>$('spName').focus(),100)}
+  $('spContact').classList.remove('hidden');$('shParty').classList.remove('hidden');setTimeout(()=>$('spName').focus(),100)}
 function openEditParty(){const p=P(curP);spEdit=p.id;spKind(p.kind);$('spName').value=p.name;$('spMob').value=p.mobile||'';$('spDel').classList.remove('hidden');$('spContact').classList.add('hidden');$('shParty').classList.remove('hidden')}
-async function pickContact(){try{const r=await navigator.contacts.select(['name','tel'],{multiple:false});if(r&&r[0]){if(r[0].name&&r[0].name[0])$('spName').value=r[0].name[0];if(r[0].tel&&r[0].tel[0])$('spMob').value=cleanMob(r[0].tel[0])}}catch(e){toast('Contacts नहीं खुले')}}
+/* Contacts: APK में phone की contact list (ANVContacts), Chrome में Contact Picker */
+function fillContact(name,tel){
+  const mob=cleanMob(tel);
+  if(name)$('spName').value=String(name).trim();
+  if(mob)$('spMob').value=mob;
+  if(tel&&mob.length!==10)toast('इस contact का नंबर 10 अंक का नहीं है, एक बार देख लें');
+  else if(name||mob)toast('✔ Contact आ गया: '+(name||mob));
+}
+async function pickContact(){
+  if(window.ANVContacts&&typeof ANVContacts.pick==='function'){
+    window.onAnvContact=(c,err)=>{window.onAnvContact=null;
+      if(c)fillContact(c.name,c.phone);
+      else if(err==='nopicker')toast('इस phone में contact list नहीं खुली');
+      else if(err&&err!=='cancel')toast('Contact नहीं पढ़ पाए, फिर से चुनें');};
+    try{ANVContacts.pick()}catch(e){toast('Contact list नहीं खुली')}
+    return;
+  }
+  if(navigator.contacts&&navigator.contacts.select){
+    try{const r=await navigator.contacts.select(['name','tel'],{multiple:false});
+      if(r&&r[0])fillContact(r[0].name&&r[0].name[0],r[0].tel&&r[0].tel[0]);
+      return;
+    }catch(e){}
+  }
+  if(/\bwv\b/.test(navigator.userAgent))toast('Contacts के लिए APK Factory से नया APK बनाकर install करें');
+  else toast('इस browser में contact list नहीं खुलती, नाम और नंबर हाथ से लिखें');
+}
 function saveParty(){
   const name=$('spName').value.trim(), mob=cleanMob($('spMob').value);
   if(!name)return toast('नाम लिखें');
