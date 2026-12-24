@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* उधार खाता v2.0.7 — रंग ShopSathi वाले: silver mirror + gold mirror */
+/* उधार खाता v2.0.8 — रंग ShopSathi वाले: silver mirror + gold mirror */
 :root{
   --bg:#F6F7F8; --silver:#E9EBEE; --card:#FFFFFF; --line:#E1E4E8; --line2:#D5D9DE;
   --gold:#D9A833; --gold-l:#E8C25A; --gold-d:#8A6516; --gold-dd:#6E4F0E;
@@ -124,7 +124,13 @@ label.f small{font-weight:400;color:var(--muted)}
 .ops button{flex:1;height:42px;border-radius:10px;border:1px solid var(--line2);background:#fff;font-size:20px;font-weight:700;cursor:pointer}
 .calcres{font-size:15px;font-weight:700;color:var(--gold-dd);min-height:20px}
 .photo-pick{border:2px dashed #A7ADB3;border-radius:14px;min-height:80px;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;cursor:pointer;color:var(--muted);overflow:hidden;font-size:14px}
-.photo-pick img{max-width:100%;max-height:220px;display:block}
+.photo-pick img{max-width:100%;max-height:220px;display:block;border-radius:8px}
+.photo-pick.has{flex-direction:column;padding:8px;border-style:solid;border-color:#D9B85A}
+.phbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;padding:10px}.phbtns .btn{font-size:14px}
+.phlbl{font-size:13px;color:var(--muted);width:100%;text-align:center;padding-top:8px}
+.phview{position:fixed;inset:0;background:rgba(10,10,12,.92);z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+.phview img{max-width:100%;max-height:80vh;border-radius:10px;background:#fff}
+.phico{display:inline-block;padding:0 6px;border-radius:6px;background:var(--goldmirror);color:#2A2D31;margin-left:4px;cursor:pointer}
 .stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
 .stat b{font-size:19px;font-weight:800;display:block}
@@ -164,7 +170,7 @@ label.f small{font-weight:400;color:var(--muted)}
       <img class="logo" src="icon-192.png" alt="Udhaar Khata">
       <div class="brand">
         <b id="hShop">Ankush Kirana</b>
-        <small>Udhaar Khata · <span id="appVer">v2.0.7</span></small>
+        <small>Udhaar Khata · <span id="appVer">v2.0.8</span></small>
       </div>
       <button class="iconbtn" onclick="hardRefresh()" title="Get latest version">⟳</button>
       <button class="iconbtn" onclick="go('#/settings')" title="Settings">⚙️</button>
@@ -248,7 +254,8 @@ label.f small{font-weight:400;color:var(--muted)}
     <label class="f">Date
       <input class="inp" id="eDate" type="date">
     </label>
-    <div class="photo-pick" id="ePhotoBox" onclick="$('ePhotoIn').click()">📷 Add bill photo (optional)</div>
+    <div class="photo-pick" id="ePhotoBox"></div>
+    <input type="file" id="ePhotoCam" accept="image/*" capture="environment" class="hidden" onchange="pickPhoto(this)">
     <input type="file" id="ePhotoIn" accept="image/*" class="hidden" onchange="pickPhoto(this)">
     <button class="btn full" id="eSave" onclick="saveEntry()">✔ Save</button>
     <button class="btn danger full hidden" id="eDel" onclick="delEntry()">🗑 Delete this entry</button>
@@ -387,14 +394,14 @@ label.f small{font-weight:400;color:var(--muted)}
 
 <script>
 /* ================================================================
-   उधार खाता v2.0.7 — Ankush Kirana
+   उधार खाता v2.0.8 — Ankush Kirana
    Market वाले उधार खाता apps जैसे काम: ग्राहक + सप्लायर खाते,
    आपने दिए / आपको मिले, वसूली की तारीख, WhatsApp/SMS reminder,
    Statement, Report, बिल फ़ोटो, PIN lock, backup. (बोलकर entry हटाई)
    Data: localStorage 'udhaarKhata_v2' (+ फ़ोटो IndexedDB 'uk_photos').
    v1 data ('udhaarKhata_v1') पहली बार अपने-आप v2 में आता है, v1 वैसा ही रहता है।
    ================================================================ */
-const APP_VERSION='v2.0.7';
+const APP_VERSION='v2.0.8';
 const LS2='udhaarKhata_v2', LS1='udhaarKhata_v1';
 const $=id=>document.getElementById(id);
 
@@ -426,7 +433,7 @@ function load(){
     if(old&&Array.isArray(old.customers))migrateV1(old);
     save();
   }
-  /* v2.0.7: मुख्य नंबर आम WhatsApp में है (user, 24 Dec) → एक बार हर message आम WhatsApp से; ⚙ से बदल सकते हैं */
+  /* v2.0.8: मुख्य नंबर आम WhatsApp में है (user, 24 Dec) → एक बार हर message आम WhatsApp से; ⚙ से बदल सकते हैं */
   if(!DB.waFix1){DB.waApp='wa';DB.waFix1=1;save()}
 }
 function migrateV1(old){
@@ -586,7 +593,7 @@ function renderParty(){
   if(!es.length){$('elist').innerHTML='<div class="empty">No entries yet.<br>Tap <b>You Got</b> or <b>You Gave</b> below.</div>';return}
   $('elist').innerHTML=es.reverse().map(e=>{const r=runs[e.id];
     return `<div class="ent" onclick="go('#/e/${p.id}/edit/${e.id}')">
-      <div class="d">${dShow(e.date)}<small>Bal: ${rupee(r)}${r>0?' get':r<0?' give':''}${e.photo?' · 📷':''}</small>${e.note?`<em>${esc(e.note)}</em>`:''}</div>
+      <div class="d">${dShow(e.date)}<small>Bal: ${rupee(r)}${r>0?' get':r<0?' give':''}${e.photo?`<span class="phico" onclick="event.stopPropagation();viewPhoto(${e.id})">📷 bill</span>`:''}</small>${e.note?`<em>${esc(e.note)}</em>`:''}</div>
       <div class="c ${e.t==='got'?'get':''}">${e.t==='got'?rupee(e.amt):''}</div>
       <div class="c ${e.t==='gave'?'give':''}">${e.t==='gave'?rupee(e.amt):''}</div>
     </div>`}).join('');
@@ -670,8 +677,8 @@ async function showEntry(mode,eid){
   $('eSave').className='btn full '+(eType==='gave'?'givebtn':'getbtn');
   $('eAmt').value=curE?curE.amt:'';$('eNote').value=curE?curE.note:'';$('eDate').value=curE?curE.date:today();
   $('eDel').classList.toggle('hidden',!curE);calcPreview();
-  $('ePhotoBox').innerHTML='📷 Add bill photo (optional)';
-  if(curE&&curE.photo){const d=await photoGet(curE.id);if(d){ePhoto=d;$('ePhotoBox').innerHTML=`<img src="${d}" alt="bill">`}}
+  drawPhoto();
+  if(curE&&curE.photo){const d=await photoGet(curE.id);if(d){ePhoto=d;drawPhoto()}}
   if(!curE)setTimeout(()=>$('eAmt').focus(),150);
 }
 function evalAmt(s){
@@ -683,9 +690,17 @@ function calcPreview(){const s=$('eAmt').value;const v=evalAmt(s);$('eCalc').tex
 function opIns(o){const i=$('eAmt');if(o==='⌫')i.value=i.value.slice(0,-1);else i.value+=o;calcPreview();i.focus()}
 function pickPhoto(inp){const f=inp.files[0];inp.value='';if(!f)return;
   const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{
-    const m=900,sc=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    const m=1280,sc=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');
     c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    ePhoto=c.toDataURL('image/jpeg',0.6);ePhotoChanged=true;$('ePhotoBox').innerHTML=`<img src="${ePhoto}" alt="bill">`};img.src=rd.result};rd.readAsDataURL(f)}
+    ePhoto=c.toDataURL('image/jpeg',0.72);ePhotoChanged=true;drawPhoto();toast('📷 Bill photo added')};img.src=rd.result};rd.readAsDataURL(f)}
+/* बिल फ़ोटो: सीधे camera (APK में भी) या gallery; entry के साथ phone में save, खाते में 📷 दबाकर देखें */
+function drawPhoto(){const b=$('ePhotoBox');
+  if(ePhoto){b.className='photo-pick has';b.innerHTML=`<img src="${ePhoto}" alt="bill" onclick="showPhoto(ePhoto)"><div class="phbtns"><button class="btn light" onclick="$('ePhotoCam').click()">📷 Retake</button><button class="btn light" onclick="removePhoto()">🗑 Remove</button></div>`}
+  else{b.className='photo-pick';b.innerHTML=`<div class="phlbl">Bill photo (optional)</div><div class="phbtns"><button class="btn gold" onclick="$('ePhotoCam').click()">📷 Take photo</button><button class="btn light" onclick="$('ePhotoIn').click()">🖼 From gallery</button></div>`}}
+function removePhoto(){ePhoto=null;ePhotoChanged=true;drawPhoto()}
+function showPhoto(src){if(!src)return;const v=document.createElement('div');v.className='phview';v.id='phView';
+  v.innerHTML=`<img src="${src}" alt="bill"><button class="btn gold" onclick="this.parentNode.remove()">✕ Close</button>`;v.onclick=ev=>{if(ev.target===v)v.remove()};document.body.appendChild(v)}
+async function viewPhoto(eid){const d=await photoGet(eid);if(d)showPhoto(d);else toast('Photo not found')}
 async function saveEntry(){
   const p=P(curP);const amt=evalAmt($('eAmt').value);
   if(!(amt>0))return toast('Enter a valid amount');
@@ -694,6 +709,7 @@ async function saveEntry(){
   if(e){e.amt=amt;e.note=note;e.date=date}
   else{e={id:DB.seq++,t:eType,amt,note,date,ts:Date.now(),photo:false};p.entries.push(e)}
   if(ePhotoChanged&&ePhoto){e.photo=await photoPut(e.id,ePhoto)}
+  else if(ePhotoChanged&&!ePhoto&&e.photo){await photoDel(e.id);e.photo=false}
   save();back();
   setTimeout(()=>{if(!isNew)return toast('✔ Entry updated');
     const msg=`✔ ${eType==='gave'?'Gave':'Got'} ${rupee(amt)} saved`;

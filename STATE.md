@@ -1,9 +1,15 @@
 # उधार खाता (UDHAAR-KHATA) — STATE
 
-**Current version:** v2.0.7 (2026-12-24)
+**Current version:** v2.0.8 (2026-12-24)
 **Live:** GitHub Pages → `index.html` (APK: apk-factory WebView isi URL ko kholta hai)
 
 ## Version history
+- **v2.0.8** (2026-12-24) — user request: entry ke saath seedha camera se bill photo
+  - Entry screen par "📷 Take photo" (input capture="environment" → APK me seedha camera, pehli baar camera permission) aur "🖼 From gallery"; photo ke baad preview + "📷 Retake" / "🗑 Remove"
+  - Photo entry (rakam) ke saath phone me (IndexedDB uk_photos) save, backup me bhi; 1280px JPEG 0.72 (bill padhne layak). Remove + Save se photo hat jaati hai
+  - Khate me entry par "📷 bill" dabao to photo bada khulta hai (Close)
+  - APK ka camera photo phone ki Pictures/<app naam> folder me bhi rehta hai (apk-factory openCamera)
+  - Sirf web badlav, naya APK nahi chahiye
 - **v2.0.7** (2026-12-24) — user request: har naam par golden square
   - Grahak/supplier list aur khate ke upar naam ka pehla akshar ab gol silver ki jagah gold mirror square (halki goli kone, gaadha gold border); har naam wali row par patla gold border
   - Sirf web badlav, naya APK nahi chahiye
