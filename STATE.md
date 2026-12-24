@@ -1,9 +1,12 @@
 # उधार खाता (UDHAAR-KHATA) — STATE
 
-**Current version:** v2.0.6 (2026-12-24)
+**Current version:** v2.0.7 (2026-12-24)
 **Live:** GitHub Pages → `index.html` (APK: apk-factory WebView isi URL ko kholta hai)
 
 ## Version history
+- **v2.0.7** (2026-12-24) — user request: har naam par golden square
+  - Grahak/supplier list aur khate ke upar naam ka pehla akshar ab gol silver ki jagah gold mirror square (halki goli kone, gaadha gold border); har naam wali row par patla gold border
+  - Sirf web badlav, naya APK nahi chahiye
 - **v2.0.6** (2026-12-24) — user report: phone me 2 number (aam WhatsApp = main number, WhatsApp Business = doosra); app ke message galat number (Business) se ja rahe the
   - Ab default har WhatsApp message aam WhatsApp (`com.whatsapp`) se, intent package ke saath — Business ya chooser se nahi. Purana chuna hua (Business / Ask) ek baar `waFix1` se aam WhatsApp par; uske baad ⚙ "WhatsApp app" se jo chuno wahi (WhatsApp (regular) / WhatsApp Business / Ask me every time)
   - Sirf web badlav, naya APK nahi chahiye (intent purane APK me bhi chalta hai)

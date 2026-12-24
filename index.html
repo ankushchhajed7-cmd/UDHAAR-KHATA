@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* उधार खाता v2.0.6 — रंग ShopSathi वाले: silver mirror + gold mirror */
+/* उधार खाता v2.0.7 — रंग ShopSathi वाले: silver mirror + gold mirror */
 :root{
   --bg:#F6F7F8; --silver:#E9EBEE; --card:#FFFFFF; --line:#E1E4E8; --line2:#D5D9DE;
   --gold:#D9A833; --gold-l:#E8C25A; --gold-d:#8A6516; --gold-dd:#6E4F0E;
@@ -68,8 +68,8 @@ label.f small{font-weight:400;color:var(--muted)}
 #banners{display:flex;flex-direction:column;gap:8px}
 #banners:empty{display:none}
 .list{display:flex;flex-direction:column;gap:8px}
-.item{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit}
-.av{width:42px;height:42px;border-radius:21px;background:var(--mirror);border:1px solid #A7ADB3;color:var(--gun);display:flex;align-items:center;justify-content:center;flex:none;font-weight:800;font-size:18px}
+.item{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid #D9B85A;border-radius:14px;padding:10px 12px;cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit}
+.av{width:44px;height:44px;border-radius:8px;background:var(--goldmirror);border:2px solid #9C7418;box-shadow:0 2px 5px rgba(120,90,20,.35),inset 0 1px 0 rgba(255,255,255,.7);color:#2A2D31;text-shadow:0 1px 0 rgba(255,248,220,.8);display:flex;align-items:center;justify-content:center;flex:none;font-weight:800;font-size:18px}
 .item .t{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.2}
 .item .t b{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .t span{font-size:13px;color:var(--muted)}
@@ -164,7 +164,7 @@ label.f small{font-weight:400;color:var(--muted)}
       <img class="logo" src="icon-192.png" alt="Udhaar Khata">
       <div class="brand">
         <b id="hShop">Ankush Kirana</b>
-        <small>Udhaar Khata · <span id="appVer">v2.0.6</span></small>
+        <small>Udhaar Khata · <span id="appVer">v2.0.7</span></small>
       </div>
       <button class="iconbtn" onclick="hardRefresh()" title="Get latest version">⟳</button>
       <button class="iconbtn" onclick="go('#/settings')" title="Settings">⚙️</button>
@@ -387,14 +387,14 @@ label.f small{font-weight:400;color:var(--muted)}
 
 <script>
 /* ================================================================
-   उधार खाता v2.0.6 — Ankush Kirana
+   उधार खाता v2.0.7 — Ankush Kirana
    Market वाले उधार खाता apps जैसे काम: ग्राहक + सप्लायर खाते,
    आपने दिए / आपको मिले, वसूली की तारीख, WhatsApp/SMS reminder,
    Statement, Report, बिल फ़ोटो, PIN lock, backup. (बोलकर entry हटाई)
    Data: localStorage 'udhaarKhata_v2' (+ फ़ोटो IndexedDB 'uk_photos').
    v1 data ('udhaarKhata_v1') पहली बार अपने-आप v2 में आता है, v1 वैसा ही रहता है।
    ================================================================ */
-const APP_VERSION='v2.0.6';
+const APP_VERSION='v2.0.7';
 const LS2='udhaarKhata_v2', LS1='udhaarKhata_v1';
 const $=id=>document.getElementById(id);
 
@@ -426,7 +426,7 @@ function load(){
     if(old&&Array.isArray(old.customers))migrateV1(old);
     save();
   }
-  /* v2.0.6: मुख्य नंबर आम WhatsApp में है (user, 24 Dec) → एक बार हर message आम WhatsApp से; ⚙ से बदल सकते हैं */
+  /* v2.0.7: मुख्य नंबर आम WhatsApp में है (user, 24 Dec) → एक बार हर message आम WhatsApp से; ⚙ से बदल सकते हैं */
   if(!DB.waFix1){DB.waApp='wa';DB.waFix1=1;save()}
 }
 function migrateV1(old){
