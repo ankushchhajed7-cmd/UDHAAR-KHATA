@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#C2C7CC">
 <title>उधार खाता</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* उधार खाता v2.0.1 — रंग ShopSathi वाले: silver mirror + gold mirror */
+/* उधार खाता v2.0.2 — रंग ShopSathi वाले: silver mirror + gold mirror */
 :root{
   --bg:#F6F7F8; --silver:#E9EBEE; --card:#FFFFFF; --line:#E1E4E8; --line2:#D5D9DE;
   --gold:#D9A833; --gold-l:#E8C25A; --gold-d:#8A6516; --gold-dd:#6E4F0E;
@@ -33,7 +33,7 @@ button,input,select,textarea{font-family:inherit;font-size:16px;color:inherit}
 .give{color:var(--give)} .get{color:var(--get)}
 .mhdr{background:var(--mirror);border-radius:0 0 28px 28px;border-bottom:3px solid var(--gold);padding:14px 16px 16px;position:relative}
 .mhdr .top{display:flex;align-items:center;gap:10px}
-.logo{width:44px;height:44px;border-radius:14px;background:var(--goldmirror);display:flex;align-items:center;justify-content:center;font-size:22px;border:1px solid var(--gold-d);flex:none;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.logo{width:46px;height:46px;border-radius:14px;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.22);display:block}
 .brand{display:flex;flex-direction:column;line-height:1.1;flex:1;min-width:0}
 .brand b{font-size:20px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand small{font-size:13px;color:var(--ink2)}
@@ -139,7 +139,7 @@ label.f small{font-weight:400;color:var(--muted)}
 <div id="app">
 
 <div id="lock" class="hidden">
-  <div class="logo" style="width:64px;height:64px;font-size:32px">📒</div>
+  <img class="logo" src="icon-192.png" alt="" style="width:72px;height:72px;border-radius:20px">
   <b style="font-size:20px">PIN डालें</b>
   <div class="dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
   <div class="pad" id="pinPad"></div>
@@ -150,10 +150,10 @@ label.f small{font-weight:400;color:var(--muted)}
 <section id="vHome">
   <div class="mhdr">
     <div class="top">
-      <div class="logo">📒</div>
+      <img class="logo" src="icon-192.png" alt="उधार खाता">
       <div class="brand">
         <b id="hShop">Ankush Kirana</b>
-        <small>उधार खाता · <span id="appVer">v2.0.1</span></small>
+        <small>उधार खाता · <span id="appVer">v2.0.2</span></small>
       </div>
       <button class="iconbtn" onclick="hardRefresh()" title="नया version लाएँ">⟳</button>
       <button class="iconbtn" onclick="go('#/settings')" title="Settings">⚙️</button>
@@ -334,14 +334,14 @@ label.f small{font-weight:400;color:var(--muted)}
 
 <script>
 /* ================================================================
-   उधार खाता v2.0.1 — Ankush Kirana
+   उधार खाता v2.0.2 — Ankush Kirana
    Market वाले उधार खाता apps जैसे काम: ग्राहक + सप्लायर खाते,
    आपने दिए / आपको मिले, वसूली की तारीख, WhatsApp/SMS reminder,
    Statement, Report, बिल फ़ोटो, PIN lock, backup. (बोलकर entry हटाई)
    Data: localStorage 'udhaarKhata_v2' (+ फ़ोटो IndexedDB 'uk_photos').
    v1 data ('udhaarKhata_v1') पहली बार अपने-आप v2 में आता है, v1 वैसा ही रहता है।
    ================================================================ */
-const APP_VERSION='v2.0.1';
+const APP_VERSION='v2.0.2';
 const LS2='udhaarKhata_v2', LS1='udhaarKhata_v1';
 const $=id=>document.getElementById(id);
 

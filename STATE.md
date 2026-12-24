@@ -1,9 +1,13 @@
 # उधार खाता (UDHAAR-KHATA) — STATE
 
-**Current version:** v2.0.1 (2026-12-24)
+**Current version:** v2.0.2 (2026-12-24)
 **Live:** GitHub Pages → `index.html` (APK: apk-factory WebView isi URL ko kholta hai)
 
 ## Version history
+- **v2.0.2** (2026-12-24) — user request: phone ka logo ekdam perfect
+  - Naya logo: silver mirror background + gold mirror bahi (₹, silai wali spine, laal bookmark, patte)
+  - icon-512/192.png (any, gold rim) + icon-maskable-512/192.png (Android adaptive, poora bhara) manifest me; header aur PIN screen me bhi yahi logo; icon.svg hataya
+  - apk-factory ab maskable icon ko poora adaptive layer bharta hai (feature-maskable-icon)
 - **v2.0.1** (2026-12-24) — user report: "Contacts से चुनें" APK me nahi chala ("Contacts नहीं खुले")
   - APK me ab apk-factory ka native bridge `ANVContacts.pick()` → phone ki contact list khulti hai, naam + number (10 ank, +91 hata ke) bhar jaata hai. Koi VCF/CSV file nahi
   - Chrome me web Contact Picker; purane APK me sandesh "naya APK banao"
