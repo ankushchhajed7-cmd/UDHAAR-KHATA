@@ -1,9 +1,12 @@
 # उधार खाता (UDHAAR-KHATA) — STATE
 
-**Current version:** v2.0.10 (2026-12-28)
+**Current version:** v2.0.11 (2026-12-28)
 **Live:** GitHub Pages → `index.html` (APK: apk-factory WebView isi URL ko kholta hai)
 
 ## Version history
+- **v2.0.11** (2026-12-28) — user report (screenshot): entry screen par "📷 Take photo" / "🖼 From gallery" ka text button ke dibbe se bahar aa raha tha
+  - Bill photo dibba ab upar label, neeche do barabar button (column); button ki height fix nahi (min 52px), text ek line me (nowrap, 15px; 340px se chhoti screen par 13px). 360px phone par jagah: button 150px, text+icon ~121px
+  - APK v2.0.11 build 70 (apk-factory main, build 69 jaisa hi: roz 10 baje notification + picture rasid + pichhle sab)
 - **v2.0.10** (2026-12-28) — user request: roz subah 10 baje baaki walon ki list apne WhatsApp par apne aap
   - Aam WhatsApp me bina Send dabaye message apne aap nahi ja sakta (sirf paid WhatsApp Business API, alag number) — user ne nazdeeki tareeka chuna ("हाँ, बना दो")
   - Naye APK (apk-factory ANVDaily + DailyAlarm) me roz tay samay (default 10:00) notification, app band ho tab bhi, phone restart ke baad bhi: "📋 N customers owe ₹X" + pehle 8 naam/rakam. Dabao (ya "💬 WhatsApp") → aam WhatsApp (⚙ wala app) me poori pending list apne number (DB.myMob) par bhari hui, bas Send. "📒 Open app" button bhi. Koi baaki na ho to notification nahi. Apna number na ho to dabane par app khulta hai
