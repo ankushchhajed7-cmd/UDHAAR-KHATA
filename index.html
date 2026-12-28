@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* उधार खाता v2.0.9 — रंग ShopSathi वाले: silver mirror + gold mirror */
+/* उधार खाता v2.0.10 — रंग ShopSathi वाले: silver mirror + gold mirror */
 :root{
   --bg:#F6F7F8; --silver:#E9EBEE; --card:#FFFFFF; --line:#E1E4E8; --line2:#D5D9DE;
   --gold:#D9A833; --gold-l:#E8C25A; --gold-d:#8A6516; --gold-dd:#6E4F0E;
@@ -170,7 +170,7 @@ label.f small{font-weight:400;color:var(--muted)}
       <img class="logo" src="icon-192.png" alt="Udhaar Khata">
       <div class="brand">
         <b id="hShop">Ankush Kirana</b>
-        <small>Udhaar Khata · <span id="appVer">v2.0.9</span></small>
+        <small>Udhaar Khata · <span id="appVer">v2.0.10</span></small>
       </div>
       <button class="iconbtn" onclick="hardRefresh()" title="Get latest version">⟳</button>
       <button class="iconbtn" onclick="go('#/settings')" title="Settings">⚙️</button>
@@ -303,6 +303,12 @@ label.f small{font-weight:400;color:var(--muted)}
     <label class="f">My WhatsApp number <small>(pending list is sent here)</small><input class="inp" id="stMyMob" type="tel" inputmode="numeric" placeholder="10 digits"></label>
     <label class="f">WhatsApp app <small>(which app opens for messages)</small>
       <select class="inp" id="stWaApp" onchange="setWaApp(this.value)"><option value="wa">WhatsApp (regular)</option><option value="wab">WhatsApp Business</option><option value="auto">Ask me every time</option></select></label>
+    <div class="card abk">
+      <label class="chk"><input type="checkbox" id="stDaily" onchange="setDaily()"> <b>Morning pending list notification</b></label>
+      <label class="f" style="margin:0">Time <input class="inp" id="stDailyTime" type="time" onchange="setDaily()"></label>
+      <div class="small muted" id="stDailyInfo"></div>
+      <button class="btn light full hidden" id="stDailyTest" onclick="dailyTest()">🔔 Send test notification now</button>
+    </div>
     <label class="chk"><input type="checkbox" id="stAutoWA" onchange="DB.autoWA=this.checked;save();toast('✔ Saved')"> Open WhatsApp after every new entry</label>
     <label class="chk"><input type="checkbox" id="stWaPic" onchange="DB.waPic=this.checked;save();toast('✔ Saved')"> Send entry as picture receipt <small class="muted">(off = plain text)</small></label>
     <label class="f">My UPI ID <small>(added to reminders, optional)</small><input class="inp" id="stUpi" placeholder="e.g. 98xxxxxx@upi"></label>
@@ -395,14 +401,14 @@ label.f small{font-weight:400;color:var(--muted)}
 
 <script>
 /* ================================================================
-   उधार खाता v2.0.9 — Ankush Kirana
+   उधार खाता v2.0.10 — Ankush Kirana
    Market वाले उधार खाता apps जैसे काम: ग्राहक + सप्लायर खाते,
    आपने दिए / आपको मिले, वसूली की तारीख, WhatsApp/SMS reminder,
    Statement, Report, बिल फ़ोटो, PIN lock, backup. (बोलकर entry हटाई)
    Data: localStorage 'udhaarKhata_v2' (+ फ़ोटो IndexedDB 'uk_photos').
    v1 data ('udhaarKhata_v1') पहली बार अपने-आप v2 में आता है, v1 वैसा ही रहता है।
    ================================================================ */
-const APP_VERSION='v2.0.9';
+const APP_VERSION='v2.0.10';
 const LS2='udhaarKhata_v2', LS1='udhaarKhata_v1';
 const $=id=>document.getElementById(id);
 
@@ -425,7 +431,7 @@ function cleanMob(s){return String(s||'').replace(/[०-९]/g,d=>'०१२३�
 
 /* ---------- data ---------- */
 let DB=null;
-function blank(){return {v:2,shop:'Ankush Kirana',upi:'',myMob:'',pinHash:'',lastBackup:0,autoBk:true,waApp:'wa',autoWA:true,seq:1,parties:[]}}
+function blank(){return {v:2,shop:'Ankush Kirana',upi:'',myMob:'',pinHash:'',lastBackup:0,autoBk:true,waApp:'wa',autoWA:true,dailyOn:true,dailyTime:'10:00',seq:1,parties:[]}}
 function load(){
   try{DB=JSON.parse(localStorage.getItem(LS2)||'null')}catch(e){DB=null}
   if(!DB||!Array.isArray(DB.parties)){
@@ -434,7 +440,7 @@ function load(){
     if(old&&Array.isArray(old.customers))migrateV1(old);
     save();
   }
-  /* v2.0.8: मुख्य नंबर आम WhatsApp में है (user, 24 Dec) → एक बार हर message आम WhatsApp से; ⚙ से बदल सकते हैं */
+  /* v2.0.9: मुख्य नंबर आम WhatsApp में है (user, 24 Dec) → एक बार हर message आम WhatsApp से; ⚙ से बदल सकते हैं */
   if(!DB.waFix1){DB.waApp='wa';DB.waFix1=1;save()}
 }
 function migrateV1(old){
@@ -752,10 +758,10 @@ async function showReceipt(eid){const p=P(curP);const e=p&&p.entries.find(x=>x.i
   v.onclick=ev=>{if(ev.target===v)v.remove()};document.body.appendChild(v)}
 /* RCPT-END */
 /* ---------- बाकी उधार की पूरी लिस्ट (अपने WhatsApp पर) ---------- */
-function pendingListText(){
+function pendingListText(noDate){
   const arr=DB.parties.filter(p=>p.kind==='c'&&bal(p)>0).sort((a,b)=>bal(b)-bal(a));
   const tot=arr.reduce((s,p)=>s+bal(p),0);
-  let t=`📒 *${DB.shop}* · Pending udhaar list\n${dShow(today())}\n\n`;
+  let t=`📒 *${DB.shop}* · Pending udhaar list\n${noDate?'':dShow(today())+'\n'}\n`;
   if(!arr.length)return t+'No customer has pending udhaar 🎉';
   arr.forEach((p,i)=>{const ps=pendingSince(p);t+=`${i+1}. ${p.name} — *${rupee(bal(p))}*${ps?` (since ${dShow(ps)})`:''}${p.mobile?' · '+p.mobile:''}\n`});
   t+=`\nCustomers: ${arr.length}\n*Total pending: ${rupee(tot)}*`;
@@ -887,12 +893,12 @@ function reportFile(){const rows=reportRows().reverse();const [g,r]=totals(rows.
   downloadFile(`udhaar-report-${today()}.html`,docHTML('Report',body),'text/html');toast('⬇ Report file downloaded')}
 
 /* ---------- SETTINGS / BACKUP ---------- */
-function renderSettings(){$('stShop').value=DB.shop;$('stAutoWA').checked=DB.autoWA!==false;$('stWaPic').checked=DB.waPic!==false;$('stWaApp').value=DB.waApp||'wa';$('stUpi').value=DB.upi||'';$('stMyMob').value=DB.myMob||'';
+function renderSettings(){$('stShop').value=DB.shop;$('stAutoWA').checked=DB.autoWA!==false;$('stWaPic').checked=DB.waPic!==false;$('stWaApp').value=DB.waApp||'wa';renderDaily();$('stUpi').value=DB.upi||'';$('stMyMob').value=DB.myMob||'';
   $('stLastBk').textContent=DB.lastBackup?'Last backup: '+dShow(ymd(new Date(DB.lastBackup))):'No backup taken yet';
   $('stPinTxt').innerHTML='App PIN lock<br><small class="muted">'+(DB.pinHash?'On':'Off')+'</small>';renderAutoBk()}
 function saveSettings(){const s=$('stShop').value.trim();if(!s)return toast('Enter shop name');
   const mm=cleanMob($('stMyMob').value);if($('stMyMob').value.trim()&&mm.length!==10)return toast('Your WhatsApp number must be 10 digits');
-  DB.shop=s;DB.upi=$('stUpi').value.trim();DB.myMob=mm;save();toast('✔ Saved')}
+  DB.shop=s;DB.upi=$('stUpi').value.trim();DB.myMob=mm;save();renderDaily();toast('✔ Saved')}
 async function exportBackup(){const photos=await photoAll();
   downloadFile(`udhaar-khata-backup-${today()}.json`,JSON.stringify({app:'udhaar-khata',version:APP_VERSION,at:new Date().toISOString(),data:DB,photos}),'application/json');
   DB.lastBackup=Date.now();save();toast('📤 Backup file downloaded');if(!$('vSettings').classList.contains('hidden'))renderSettings();else if(!$('vHome').classList.contains('hidden'))renderHome()}
@@ -1003,7 +1009,32 @@ let abTimer=null;
 function hasNativeBk(){try{return !!(window.ANVBackup&&ANVBackup.available())}catch(e){return false}}
 function autoBkOn(){return DB.autoBk!==false}
 async function backupJSON(auto){const photos=await photoAll();return JSON.stringify({app:'udhaar-khata',version:APP_VERSION,at:new Date().toISOString(),auto:!!auto,data:DB,photos})}
-function queueAutoSnap(){if(!hasNativeBk())return;clearTimeout(abTimer);abTimer=setTimeout(autoSnap,3000)}
+function queueAutoSnap(){if(!hasNativeBk()&&!hasDaily())return;clearTimeout(abTimer);abTimer=setTimeout(()=>{autoSnap();dailySync()},3000)}
+/* ---------- रोज़ सुबह की notification (नया APK, ANVDaily) ----------
+   हर बदलाव के बाद app आज की बाकी लिस्ट phone को दे देता है; phone तय समय (default 10:00) पर
+   notification दिखाता है (app बंद हो तब भी). दबाते ही आम WhatsApp में लिस्ट अपने नंबर पर भरी हुई. */
+function hasDaily(){try{return !!(window.ANVDaily&&ANVDaily.available())}catch(e){return false}}
+function dailyOn(){return DB.dailyOn!==false}
+function dailyTime(){return /^\d{2}:\d{2}$/.test(DB.dailyTime||'')?DB.dailyTime:'10:00'}
+function dailySync(){if(!hasDaily())return false;
+  try{const arr=pendingArr(),tot=arr.reduce((s,p)=>s+bal(p),0),[h,m]=dailyTime().split(':').map(Number);
+    const title=arr.length?`📋 ${arr.length} ${arr.length>1?'customers owe':'customer owes'} ${rupee(tot)}`:'';
+    let body=arr.slice(0,8).map((p,i)=>`${i+1}. ${p.name} — ${rupee(bal(p))}`).join('\n');if(arr.length>8)body+=`\n+${arr.length-8} more · tap to send full list`;
+    const num=waNum(DB.myMob||''),url=num?waLink(num,pendingListText(true),DB.waApp==='wab'?'wab':'wa'):'';
+    return !!ANVDaily.set(dailyOn(),h,m,arr.length,title,body,url)}catch(e){return false}}
+function renderDaily(){if(!$('stDaily'))return;$('stDaily').checked=dailyOn();$('stDailyTime').value=dailyTime();let h;
+  if(!hasDaily())h='Needs the new APK. Install it once, then this works by itself.';
+  else if(!dailyOn())h='Off.';
+  else h=`Every day at <b>${fmtTime(dailyTime())}</b> a notification shows who owes you. Tap it and the full list opens in your WhatsApp${DB.myMob?'':' (set <b>My WhatsApp number</b> above first)'}; just press Send.`;
+  $('stDailyInfo').innerHTML=h;$('stDailyTest').classList.toggle('hidden',!hasDaily())}
+function fmtTime(t){let [h,m]=t.split(':').map(Number);const ap=h>=12?'PM':'AM';h=h%12||12;return `${h}:${String(m).padStart(2,'0')} ${ap}`}
+function askNotif(){try{if(window.ANVAlert&&ANVAlert.notifPerm&&ANVAlert.notifPerm()!=='granted')ANVAlert.requestNotif()}catch(e){}}
+function setDaily(){DB.dailyOn=$('stDaily').checked;const t=$('stDailyTime').value;if(/^\d{2}:\d{2}$/.test(t))DB.dailyTime=t;save();
+  if(DB.dailyOn)askNotif();dailySync();renderDaily();toast(DB.dailyOn?`✔ Daily list at ${fmtTime(dailyTime())}`:'Daily list off')}
+function dailyTest(){if(!hasDaily())return;askNotif();dailySync();
+  if(!pendingArr().length)return toast('No customer has pending udhaar, so no notification');
+  try{ANVDaily.testNow()}catch(e){}toast('🔔 Test notification sent (check the top of your phone)')}
+
 async function autoSnap(){if(!hasNativeBk())return false;clearTimeout(abTimer);
   try{if(!autoBkOn()){ANVBackup.off();return false}return !!ANVBackup.store(AB_DIR,AB_PRE,AB_KEEP,await backupJSON(true))}catch(e){return false}}
 function nativeLast(){try{return hasNativeBk()?(ANVBackup.last()||''):''}catch(e){return ''}}
@@ -1052,7 +1083,7 @@ async function hardRefresh(){toast('⟳ Getting latest version…');
 load();
 if(DB.pinHash)showLock();
 route();
-autoSnap();autoBkCheck();setInterval(autoBkCheck,60000);dailyPending();
+autoSnap();dailySync();autoBkCheck();setInterval(autoBkCheck,60000);dailyPending();
 function appResume(){autoBkCheck();if(rqTotal){if(rqAway){rqAway=false;queueOnReturn()}}else dailyPending()}
 function appPause(){rqAway=true;clearTimeout(rqTimer);autoSnap()}
 window.onAnvResume=appResume;window.onAnvPause=appPause;

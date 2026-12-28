@@ -1,9 +1,15 @@
 # उधार खाता (UDHAAR-KHATA) — STATE
 
-**Current version:** v2.0.9 (2026-12-28)
+**Current version:** v2.0.10 (2026-12-28)
 **Live:** GitHub Pages → `index.html` (APK: apk-factory WebView isi URL ko kholta hai)
 
 ## Version history
+- **v2.0.10** (2026-12-28) — user request: roz subah 10 baje baaki walon ki list apne WhatsApp par apne aap
+  - Aam WhatsApp me bina Send dabaye message apne aap nahi ja sakta (sirf paid WhatsApp Business API, alag number) — user ne nazdeeki tareeka chuna ("हाँ, बना दो")
+  - Naye APK (apk-factory ANVDaily + DailyAlarm) me roz tay samay (default 10:00) notification, app band ho tab bhi, phone restart ke baad bhi: "📋 N customers owe ₹X" + pehle 8 naam/rakam. Dabao (ya "💬 WhatsApp") → aam WhatsApp (⚙ wala app) me poori pending list apne number (DB.myMob) par bhari hui, bas Send. "📒 Open app" button bhi. Koi baaki na ho to notification nahi. Apna number na ho to dabane par app khulta hai
+  - App har badlav ke 3 sec baad list phone ko deta hai (queueAutoSnap → dailySync), isliye notification hamesha taaza; WhatsApp text me purani tareekh nahi (pendingListText(true))
+  - ⚙ "Morning pending list notification": on/off, samay, "🔔 Send test notification now"; on karne par notification permission poochta hai (Android 13+). DB.dailyOn (default on), DB.dailyTime '10:00'
+  - Naya APK chahiye (build 69: ANVDaily + ANVShare + pichhle sab)
 - **v2.0.9** (2026-12-28) — user request: har debit/credit par WhatsApp me sundar picture receipt (Udhar Khata Book jaisi), jama rakam hari, pending rakam gaadhe laal highlight me
   - Nayi entry Save karte hi (autoWA on) ab text ki jagah picture receipt banti hai (canvas → PNG 1080px): gold mirror header + logo + dukan naam, "जमा रसीद · Credit Receipt" (hara) / "उधार रसीद · Debit Receipt" (laal), naam, tareekh + samay, rakam, baat, pichhla baaki, aur neeche bada box "कुल बाकी (Pending)" gaadhe laal (#7A0000) highlight me; chukta / advance ho to hara box. UPI ID ho to receipt par. Supplier ke liye "भुगतान रसीद" / "माल / उधार रसीद", "हमारी तरफ़ बाकी"
   - Naye APK (apk-factory ANVShare) me picture seedha usi grahak ki WhatsApp chat me khulti hai (aam WhatsApp, ⚙ wala app), chhoti caption ke saath; aap sirf Send dabao. Chrome me share sheet. Purane APK me pehle jaisa text jaata hai (toast: "Picture needs the new APK")
@@ -81,6 +87,7 @@
 - Licence sirf APK Factory me (user, 24 Dec 2026). `ak-owner-tool.html` ab is app ke kaam ka nahi (purani in-app key banata tha) — user kahe to hatana
 
 ## Pending / known issues
+- Roz 10 baje notification asli phone par jaanch baaki (build 69)
 - Grahak ko jaane wale sandesh (reminder, entry, statement) Hindi me — user kahe to English
 - Auto backup asli phone par raat 12 baje jaanch baaki (APK v2.0.3)
 - User apne extra badlav batayega (v2.0.0 ke baad)
