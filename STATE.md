@@ -1,9 +1,16 @@
 # उधार खाता (UDHAAR-KHATA) — STATE
 
-**Current version:** v2.0.8 (2026-12-24)
+**Current version:** v2.0.9 (2026-12-28)
 **Live:** GitHub Pages → `index.html` (APK: apk-factory WebView isi URL ko kholta hai)
 
 ## Version history
+- **v2.0.9** (2026-12-28) — user request: har debit/credit par WhatsApp me sundar picture receipt (Udhar Khata Book jaisi), jama rakam hari, pending rakam gaadhe laal highlight me
+  - Nayi entry Save karte hi (autoWA on) ab text ki jagah picture receipt banti hai (canvas → PNG 1080px): gold mirror header + logo + dukan naam, "जमा रसीद · Credit Receipt" (hara) / "उधार रसीद · Debit Receipt" (laal), naam, tareekh + samay, rakam, baat, pichhla baaki, aur neeche bada box "कुल बाकी (Pending)" gaadhe laal (#7A0000) highlight me; chukta / advance ho to hara box. UPI ID ho to receipt par. Supplier ke liye "भुगतान रसीद" / "माल / उधार रसीद", "हमारी तरफ़ बाकी"
+  - Naye APK (apk-factory ANVShare) me picture seedha usi grahak ki WhatsApp chat me khulti hai (aam WhatsApp, ⚙ wala app), chhoti caption ke saath; aap sirf Send dabao. Chrome me share sheet. Purane APK me pehle jaisa text jaata hai (toast: "Picture needs the new APK")
+  - Khate me har entry par "🧾 receipt": receipt dekho, phir 💬 WhatsApp (purani entry ki receipt bhi)
+  - ⚙ "Send entry as picture receipt" (DB.waPic, default on; off = pehle jaisa text)
+  - openWA/pickWA ab waApp(fn) se (picker ke baad picture ya text dono)
+  - Naya APK chahiye picture ke liye (apk-factory feature-share-image → ANVShare + ShareProvider)
 - **v2.0.8** (2026-12-24) — user request: entry ke saath seedha camera se bill photo
   - Entry screen par "📷 Take photo" (input capture="environment" → APK me seedha camera, pehli baar camera permission) aur "🖼 From gallery"; photo ke baad preview + "📷 Retake" / "🗑 Remove"
   - Photo entry (rakam) ke saath phone me (IndexedDB uk_photos) save, backup me bhi; 1280px JPEG 0.72 (bill padhne layak). Remove + Save se photo hat jaati hai
@@ -80,3 +87,4 @@
 - Cloud backup / do phone sync nahi (Firebase chahiye)
 - Cashbook, stock, multiple business khate, QR code abhi nahi
 - Asli phone par design aur WhatsApp/SMS/photo ki jaanch baaki
+- v2.0.9 picture receipt: naye APK me WhatsApp seedha grahak ki chat me khulti hai ya contact chunna padta hai (jid extra WhatsApp ke version par nirbhar) — phone par jaanch baaki

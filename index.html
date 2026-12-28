@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* उधार खाता v2.0.8 — रंग ShopSathi वाले: silver mirror + gold mirror */
+/* उधार खाता v2.0.9 — रंग ShopSathi वाले: silver mirror + gold mirror */
 :root{
   --bg:#F6F7F8; --silver:#E9EBEE; --card:#FFFFFF; --line:#E1E4E8; --line2:#D5D9DE;
   --gold:#D9A833; --gold-l:#E8C25A; --gold-d:#8A6516; --gold-dd:#6E4F0E;
@@ -170,7 +170,7 @@ label.f small{font-weight:400;color:var(--muted)}
       <img class="logo" src="icon-192.png" alt="Udhaar Khata">
       <div class="brand">
         <b id="hShop">Ankush Kirana</b>
-        <small>Udhaar Khata · <span id="appVer">v2.0.8</span></small>
+        <small>Udhaar Khata · <span id="appVer">v2.0.9</span></small>
       </div>
       <button class="iconbtn" onclick="hardRefresh()" title="Get latest version">⟳</button>
       <button class="iconbtn" onclick="go('#/settings')" title="Settings">⚙️</button>
@@ -304,6 +304,7 @@ label.f small{font-weight:400;color:var(--muted)}
     <label class="f">WhatsApp app <small>(which app opens for messages)</small>
       <select class="inp" id="stWaApp" onchange="setWaApp(this.value)"><option value="wa">WhatsApp (regular)</option><option value="wab">WhatsApp Business</option><option value="auto">Ask me every time</option></select></label>
     <label class="chk"><input type="checkbox" id="stAutoWA" onchange="DB.autoWA=this.checked;save();toast('✔ Saved')"> Open WhatsApp after every new entry</label>
+    <label class="chk"><input type="checkbox" id="stWaPic" onchange="DB.waPic=this.checked;save();toast('✔ Saved')"> Send entry as picture receipt <small class="muted">(off = plain text)</small></label>
     <label class="f">My UPI ID <small>(added to reminders, optional)</small><input class="inp" id="stUpi" placeholder="e.g. 98xxxxxx@upi"></label>
     <button class="btn dark full" onclick="saveSettings()">✔ Save</button>
     <div class="banner info" onclick="exportBackup()">📤 <span class="grow">Download backup file<br><small class="muted" id="stLastBk"></small></span></div>
@@ -394,14 +395,14 @@ label.f small{font-weight:400;color:var(--muted)}
 
 <script>
 /* ================================================================
-   उधार खाता v2.0.8 — Ankush Kirana
+   उधार खाता v2.0.9 — Ankush Kirana
    Market वाले उधार खाता apps जैसे काम: ग्राहक + सप्लायर खाते,
    आपने दिए / आपको मिले, वसूली की तारीख, WhatsApp/SMS reminder,
    Statement, Report, बिल फ़ोटो, PIN lock, backup. (बोलकर entry हटाई)
    Data: localStorage 'udhaarKhata_v2' (+ फ़ोटो IndexedDB 'uk_photos').
    v1 data ('udhaarKhata_v1') पहली बार अपने-आप v2 में आता है, v1 वैसा ही रहता है।
    ================================================================ */
-const APP_VERSION='v2.0.8';
+const APP_VERSION='v2.0.9';
 const LS2='udhaarKhata_v2', LS1='udhaarKhata_v1';
 const $=id=>document.getElementById(id);
 
@@ -593,7 +594,7 @@ function renderParty(){
   if(!es.length){$('elist').innerHTML='<div class="empty">No entries yet.<br>Tap <b>You Got</b> or <b>You Gave</b> below.</div>';return}
   $('elist').innerHTML=es.reverse().map(e=>{const r=runs[e.id];
     return `<div class="ent" onclick="go('#/e/${p.id}/edit/${e.id}')">
-      <div class="d">${dShow(e.date)}<small>Bal: ${rupee(r)}${r>0?' get':r<0?' give':''}${e.photo?`<span class="phico" onclick="event.stopPropagation();viewPhoto(${e.id})">📷 bill</span>`:''}</small>${e.note?`<em>${esc(e.note)}</em>`:''}</div>
+      <div class="d">${dShow(e.date)}<small>Bal: ${rupee(r)}${r>0?' get':r<0?' give':''}${e.photo?`<span class="phico" onclick="event.stopPropagation();viewPhoto(${e.id})">📷 bill</span>`:''}<span class="phico" onclick="event.stopPropagation();showReceipt(${e.id})">🧾 receipt</span></small>${e.note?`<em>${esc(e.note)}</em>`:''}</div>
       <div class="c ${e.t==='got'?'get':''}">${e.t==='got'?rupee(e.amt):''}</div>
       <div class="c ${e.t==='gave'?'give':''}">${e.t==='gave'?rupee(e.amt):''}</div>
     </div>`}).join('');
@@ -627,19 +628,129 @@ function waNum(m){const d=cleanMob(m);return d.length===10?'91'+d:''}
 function waLink(num,text,app){const t=encodeURIComponent(text),web=`https://wa.me/${num}?text=${t}`;
   if(!WA_PKG[app])return web;
   return `intent://send?phone=${num}&text=${t}#Intent;scheme=whatsapp;package=${WA_PKG[app]};S.browser_fallback_url=${encodeURIComponent(web)};end`}
-function openWA(mobile,text){const num=waNum(mobile);if(!num)return toast('Mobile number must be 10 digits');
-  let app=DB.waApp||'wa';
+/* कौन-सा WhatsApp: ⚙ में तय, या "Ask" पर दोनों हों तो पूछें; फिर fn(app) */
+function waApp(fn){let app=DB.waApp||'wa';
   if(app==='auto'){const a=waHas('wa'),b=waHas('wab');
-    if(a&&b){waPending={num,text};$('waRemember').checked=true;$('shWaPick').classList.remove('hidden');return}
+    if(a&&b){waPending=fn;$('waRemember').checked=true;$('shWaPick').classList.remove('hidden');return}
     app=b&&!a?'wab':a&&!b?'wa':''}
-  openExt(waLink(num,text,app))}
-function pickWA(app){const pend=waPending;waPending=null;closeSheet('shWaPick');
-  if($('waRemember').checked){DB.waApp=app;save()}if(pend)openExt(waLink(pend.num,pend.text,app))}
+  fn(app)}
+function openWA(mobile,text){const num=waNum(mobile);if(!num)return toast('Mobile number must be 10 digits');
+  waApp(app=>openExt(waLink(num,text,app)))}
+function pickWA(app){const fn=waPending;waPending=null;closeSheet('shWaPick');
+  if($('waRemember').checked){DB.waApp=app;save()}if(fn)fn(app)}
 function setWaApp(v){DB.waApp=v;save();toast('✔ Saved')}
 function sendWA(p,text){if(!p.mobile)return noMob();openWA(p.mobile,text)}
 function remindWA(){const p=P(curP);sendWA(p,remindText(p))}
 function remindSMS(){const p=P(curP);if(!p.mobile)return noMob();openExt(`sms:+91${p.mobile}?body=${encodeURIComponent(remindText(p))}`)}
 
+/* RCPT-START — v2.0.9: हर entry की picture रसीद (canvas → PNG), WhatsApp पर picture के साथ
+   रंग (user, 28 Dec): जमा रक़म हरी, कुल बाकी (pending) गहरे लाल में highlight box; उधार रक़म लाल */
+const RC={green:'#1B7A34',greenBg:'#E4F4E8',red:'#C62828',dark:'#7A0000',darkBg:'#FFE1E1',ink:'#23262B',grey:'#6B7178'};
+let rcLogo=null;
+function rcLoadLogo(){if(!rcLogo)rcLogo=new Promise(res=>{try{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src='icon-192.png'}catch(e){res(null)}});return rcLogo}
+function hhmm(ts){const d=new Date(ts);let h=d.getHours();const ap=h>=12?'PM':'AM';h=h%12||12;return pad2(h)+':'+pad2(d.getMinutes())+' '+ap}
+/* entry से पहले का बाकी और entry के बाद का बाकी (तारीख क्रम में); s>0 = बाकी (ग्राहक पर / हम पर supplier का) */
+function rcData(p,e){let prev=0;for(const x of sortedEntries(p)){if(x.id===e.id)break;prev+=x.t==='gave'?x.amt:-x.amt}
+  prev=Math.round(prev*100)/100;const close=Math.round((prev+(e.t==='gave'?e.amt:-e.amt))*100)/100,k=p.kind==='s'?-1:1;
+  return {prev,close,sPrev:prev*k,sClose:close*k}}
+function rcWords(p,e){const c=p.kind!=='s',gave=e.t==='gave';
+  if(c)return gave?{t:'उधार रसीद',en:'Debit Receipt',lbl:'उधार दिया (Debited)',col:RC.red}:{t:'जमा रसीद',en:'Credit Receipt',lbl:'जमा मिले (Credited)',col:RC.green};
+  return gave?{t:'भुगतान रसीद',en:'Payment Receipt',lbl:'भुगतान किया (Paid)',col:RC.green}:{t:'माल / उधार रसीद',en:'Purchase Entry',lbl:'माल / उधार लिया',col:RC.red}}
+function rcBal(p,s){const c=p.kind!=='s';
+  if(s>0.004)return {lbl:c?'कुल बाकी (Pending)':'हमारी तरफ़ बाकी (Pending)',v:rupee(s)+' बाकी',col:RC.dark,pend:true};
+  if(s<-0.004)return {lbl:c?'आपका जमा (Advance)':'Advance (हमारी तरफ़ से)',v:rupee(s)+' जमा',col:RC.green,pend:false};
+  return {lbl:'हिसाब चुकता (Settled)',v:'₹0 चुकता',col:RC.green,pend:false}}
+function receiptCaption(p,e){const w=rcWords(p,e),b=rcBal(p,rcData(p,e).sClose);
+  const s=rcData(p,e).sClose;return `${DB.shop} · ${w.t} ${rupee(e.amt)} · ${b.lbl.split(' (')[0]}${Math.abs(s)>0.004?' '+rupee(s):''}`}
+function rcRound(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function rcGold(c,x0,y0,x1,y1){const g=c.createLinearGradient(x0,y0,x1,y1);['#8A6516','#E8C25A','#FFF4C2','#D9A833','#7E5A12','#E6BF55','#FFF0B0'].forEach((k,i,a)=>g.addColorStop(i/(a.length-1),k));return g}
+function rcSilver(c,x0,y0,x1,y1){const g=c.createLinearGradient(x0,y0,x1,y1);['#B9BEC5','#F4F5F7','#C7CBD1','#FFFFFF','#AEB3BA','#E9EBEE'].forEach((k,i,a)=>g.addColorStop(i/(a.length-1),k));return g}
+/* छोटे icon (emoji नहीं, ताकि हर phone पर एक जैसे दिखें) */
+function rcIcon(c,kind,x,y,col){const r=34;c.save();
+  c.fillStyle=rcSilver(c,x-r,y-r,x+r,y+r);c.beginPath();c.arc(x,y,r,0,7);c.fill();c.lineWidth=4;c.strokeStyle=rcGold(c,x-r,y-r,x+r,y+r);c.stroke();
+  c.fillStyle=col||'#3A3F46';c.strokeStyle=col||'#3A3F46';c.lineWidth=4;
+  if(kind==='user'){c.beginPath();c.arc(x,y-8,9,0,7);c.fill();c.beginPath();c.arc(x,y+16,16,Math.PI,0);c.fill()}
+  else if(kind==='clock'){c.beginPath();c.arc(x,y,17,0,7);c.stroke();c.beginPath();c.moveTo(x,y-10);c.lineTo(x,y);c.lineTo(x+8,y+5);c.stroke()}
+  else if(kind==='rs'){c.textAlign='center';c.textBaseline='middle';c.font=`800 34px ${RCF}`;c.fillText('₹',x,y+2)}
+  else if(kind==='note'){c.strokeRect(x-12,y-15,24,30);c.beginPath();for(let i=-6;i<=6;i+=6){c.moveTo(x-6,y+i);c.lineTo(x+6,y+i)}c.lineWidth=3;c.stroke()}
+  else if(kind==='prev'){c.beginPath();c.arc(x,y,15,-2.6,2.2);c.stroke();c.beginPath();c.moveTo(x-15,y-12);c.lineTo(x-13,y+1);c.lineTo(x-2,y-6);c.fill()}
+  c.restore()}
+const RCF="'Baloo 2','Noto Sans','Noto Sans Devanagari',sans-serif";
+async function receiptCanvas(p,e){
+  try{if(document.fonts&&document.fonts.load){await Promise.all(['800 40px "Baloo 2"','600 40px "Baloo 2"'].map(f=>document.fonts.load(f,'अ₹1').catch(()=>0)))}}catch(x){}
+  const logo=await rcLoadLogo(),d=rcData(p,e),w=rcWords(p,e),b=rcBal(p,d.sClose),pb=rcBal(p,d.sPrev);
+  const rows=[['user','नाम',p.name,RC.ink,44],['clock','तारीख',dShow(e.date)+(ymd(new Date(e.ts))===e.date?' · '+hhmm(e.ts):''),RC.ink,38],['rs',w.lbl,rupee(e.amt),w.col,56]];
+  if(e.note)rows.push(['note','बात',e.note,RC.ink,36]);
+  rows.push(['prev','पिछला बाकी (Prev Bal)',pb.v,pb.col,40]);
+  const upi=b.pend&&p.kind!=='s'&&DB.upi?'UPI से भेजें: '+DB.upi:'';
+  const W=1080,M=46,RH=104,TOPR=420,boxY=TOPR+rows.length*RH+30,boxH=200,H=boxY+boxH+(upi?80:0)+250;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const bg=rcSilver(c,0,0,W,H);c.fillStyle=bg;c.fillRect(0,0,W,H);
+  const x0=M,x1=W-M,y0=M,y1=H-M;
+  /* टिकट जैसा सफ़ेद card, ऊपर-नीचे दाँते */
+  c.save();c.shadowColor='rgba(0,0,0,.28)';c.shadowBlur=26;c.shadowOffsetY=8;c.fillStyle='#FFFFFF';c.fillRect(x0,y0,x1-x0,y1-y0);c.restore();
+  /* सोने का header */
+  c.fillStyle=rcGold(c,x0,y0,x1,y0+250);c.fillRect(x0,y0,x1-x0,250);
+  c.fillStyle='#3A2A05';c.fillRect(x0,y0+250,x1-x0,6);
+  const lx=x0+128,ly=y0+128,lr=84;
+  c.save();c.beginPath();c.arc(lx,ly,lr+10,0,7);c.fillStyle=rcSilver(c,lx-lr,ly-lr,lx+lr,ly+lr);c.fill();c.lineWidth=5;c.strokeStyle='#6E4F0E';c.stroke();c.restore();
+  c.save();c.beginPath();c.arc(lx,ly,lr,0,7);c.clip();
+  if(logo)c.drawImage(logo,lx-lr,ly-lr,lr*2,lr*2);else{c.fillStyle=rcGold(c,lx-lr,ly-lr,lx+lr,ly+lr);c.fillRect(lx-lr,ly-lr,lr*2,lr*2);c.fillStyle='#3A2A05';c.textAlign='center';c.textBaseline='middle';c.font=`800 90px ${RCF}`;c.fillText('₹',lx,ly+6)}
+  c.restore();
+  c.textAlign='left';c.textBaseline='middle';c.fillStyle='#2B1E03';c.font=`800 66px ${RCF}`;c.fillText(fitText(c,DB.shop,x1-lx-lr-60),lx+lr+36,y0+102);
+  c.fillStyle='#4E3A0B';c.font=`600 34px ${RCF}`;c.fillText('उधार खाता · हिसाब आपकी जेब में',lx+lr+36,y0+168);
+  /* रसीद का प्रकार */
+  const pill=`${w.t} · ${w.en}`;c.font=`700 40px ${RCF}`;const pw=c.measureText(pill).width+80,px=(W-pw)/2,py=y0+290;
+  rcRound(c,px,py,pw,74,37);c.fillStyle=w.col===RC.green?RC.greenBg:'#FDE7E7';c.fill();c.lineWidth=3;c.strokeStyle=w.col;c.stroke();
+  c.fillStyle=w.col;c.textAlign='center';c.fillText(pill,W/2,py+39);
+  /* पंक्तियाँ */
+  rows.forEach(([ic,lbl,val,col,fs],i)=>{const y=TOPR+i*RH+RH/2;
+    if(i)(c.strokeStyle='#E3E5E8',c.lineWidth=2,c.beginPath(),c.moveTo(x0+70,y-RH/2),c.lineTo(x1-50,y-RH/2),c.stroke());
+    rcIcon(c,ic,x0+94,y,ic==='rs'?col:null);
+    c.textAlign='left';c.fillStyle=RC.grey;c.font=`600 32px ${RCF}`;const lw=Math.min(c.measureText(lbl).width,430);c.fillText(fitText(c,lbl,430),x0+150,y+2);
+    c.textAlign='right';c.fillStyle=col;c.font=`800 ${fs}px ${RCF}`;c.fillText(fitText(c,val,x1-60-(x0+150+lw+30)),x1-56,y+2)});
+  /* कुल बाकी: गहरा लाल highlight (बाकी हो तो), वरना हरा */
+  const bx=x0+44,bw=x1-x0-88;
+  c.save();c.shadowColor=b.pend?'rgba(122,0,0,.35)':'rgba(27,122,52,.25)';c.shadowBlur=18;c.shadowOffsetY=6;
+  rcRound(c,bx,boxY,bw,boxH,28);const bg2=c.createLinearGradient(bx,boxY,bx,boxY+boxH);
+  if(b.pend){bg2.addColorStop(0,'#FFE9E9');bg2.addColorStop(1,'#FFC9C9')}else{bg2.addColorStop(0,'#EEF9F0');bg2.addColorStop(1,'#D3EED9')}
+  c.fillStyle=bg2;c.fill();c.restore();
+  rcRound(c,bx,boxY,bw,boxH,28);c.lineWidth=7;c.strokeStyle=b.col;c.stroke();
+  c.fillStyle=b.col;rcRound(c,bx,boxY,26,boxH,13);c.fill();
+  c.textAlign='left';c.fillStyle=b.col;c.font=`700 38px ${RCF}`;c.fillText(b.lbl,bx+60,boxY+56);
+  const side=b.pend?(p.kind!=='s'?'कृपया जल्द जमा करें':''):'धन्यवाद';
+  if(side){c.textAlign='right';c.font=`600 30px ${RCF}`;c.fillText(side,bx+bw-34,boxY+56)}
+  let afs=100;c.textAlign='left';c.font=`800 ${afs}px ${RCF}`;while(afs>50&&c.measureText(rupee(d.sClose)).width>bw-110){afs-=6;c.font=`800 ${afs}px ${RCF}`}
+  c.fillText(rupee(d.sClose),bx+60,boxY+136);
+  let fy=boxY+boxH+56;
+  if(upi){c.textAlign='center';c.fillStyle=RC.ink;c.font=`700 36px ${RCF}`;c.fillText(fitText(c,upi,x1-x0-80),W/2,fy);fy+=80}
+  /* नीचे */
+  c.strokeStyle=rcGold(c,x0,0,x1,0);c.lineWidth=5;c.beginPath();c.moveTo(x0+60,fy-6);c.lineTo(x1-60,fy-6);c.stroke();
+  c.textAlign='center';c.fillStyle='#6E4F0E';c.font=`700 36px ${RCF}`;c.fillText(fitText(c,'धन्यवाद · '+DB.shop,x1-x0-80),W/2,fy+46);
+  c.fillStyle='#8A9098';c.font=`500 24px ${RCF}`;c.fillText('Ankush New Vision · Udhaar Khata '+APP_VERSION,W/2,fy+96);
+  /* दाँते (ticket edge) */
+  c.fillStyle=bg;for(let x=x0+22;x<x1;x+=44){c.beginPath();c.arc(x,y0,13,0,7);c.fill();c.beginPath();c.arc(x,y1,13,0,7);c.fill()}
+  return cv}
+/* entry की रसीद WhatsApp पर: नया APK (ANVShare) → सीधे उसी ग्राहक की chat में picture; Chrome → share sheet; पुराना APK → text */
+function hasShare(){try{return !!(window.ANVShare&&ANVShare.available())}catch(x){return false}}
+async function sendReceipt(p,e){
+  if(!p.mobile)return noMob();const num=waNum(p.mobile);if(!num)return toast('Mobile number must be 10 digits');
+  if(DB.waPic===false)return sendWA(p,entryText(p,e));
+  let cv;try{cv=await receiptCanvas(p,e)}catch(x){return sendWA(p,entryText(p,e))}
+  const name=`receipt-${e.id}-${Date.now()}.png`,cap=receiptCaption(p,e);
+  if(hasShare()){const url=cv.toDataURL('image/png');
+    return waApp(app=>{let r='';try{r=ANVShare.image(url,name,num,WA_PKG[app]||'',cap)}catch(x){r='err'}
+      if(r==='err'){toast('Picture did not open · sending text');openWA(p.mobile,entryText(p,e))}})}
+  try{if(navigator.canShare){const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const f=new File([blob],name,{type:'image/png'});
+    if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:cap});return}catch(x){if(x&&x.name==='AbortError')return}}}}catch(x){}
+  toast('Picture needs the new APK · sending text');setTimeout(()=>openWA(p.mobile,entryText(p,e)),900)}
+/* खाते में 🧾 दबाओ: रसीद देखो, फिर WhatsApp */
+async function showReceipt(eid){const p=P(curP);const e=p&&p.entries.find(x=>x.id===+eid);if(!e)return;
+  let cv;try{cv=await receiptCanvas(p,e)}catch(x){return toast('Receipt could not be made')}
+  const v=document.createElement('div');v.className='phview';v.id='rcView';
+  v.innerHTML=`<img src="${cv.toDataURL('image/png')}" alt="receipt"><div class="twobtn" style="width:100%;max-width:420px"><button class="btn light" onclick="this.closest('.phview').remove()">✕ Close</button><button class="btn dark" ${p.mobile?'':'disabled'} onclick="this.closest('.phview').remove();sendReceipt(P(${p.id}),P(${p.id}).entries.find(x=>x.id===${e.id}))">💬 WhatsApp</button></div>`;
+  v.onclick=ev=>{if(ev.target===v)v.remove()};document.body.appendChild(v)}
+/* RCPT-END */
 /* ---------- बाकी उधार की पूरी लिस्ट (अपने WhatsApp पर) ---------- */
 function pendingListText(){
   const arr=DB.parties.filter(p=>p.kind==='c'&&bal(p)>0).sort((a,b)=>bal(b)-bal(a));
@@ -713,8 +824,8 @@ async function saveEntry(){
   save();back();
   setTimeout(()=>{if(!isNew)return toast('✔ Entry updated');
     const msg=`✔ ${eType==='gave'?'Gave':'Got'} ${rupee(amt)} saved`;
-    if(p.mobile&&DB.autoWA!==false){toast(msg+' · opening WhatsApp');sendWA(p,entryText(p,e))}   /* नई entry के बाद WhatsApp अपने-आप, आप सिर्फ़ Send दबाएँ */
-    else toast(msg,p.mobile?'💬 Send':'',()=>sendWA(p,entryText(p,e)))},250);
+    if(p.mobile&&DB.autoWA!==false){toast(msg+' · opening WhatsApp');sendReceipt(p,e)}   /* नई entry के बाद WhatsApp अपने-आप (picture रसीद), आप सिर्फ़ Send दबाएँ */
+    else toast(msg,p.mobile?'💬 Send':'',()=>sendReceipt(p,e))},250);
 }
 async function delEntry(){const p=P(curP);if(!curE)return;
   if(!confirm(`Delete this ${rupee(curE.amt)} entry?`))return;
@@ -776,7 +887,7 @@ function reportFile(){const rows=reportRows().reverse();const [g,r]=totals(rows.
   downloadFile(`udhaar-report-${today()}.html`,docHTML('Report',body),'text/html');toast('⬇ Report file downloaded')}
 
 /* ---------- SETTINGS / BACKUP ---------- */
-function renderSettings(){$('stShop').value=DB.shop;$('stAutoWA').checked=DB.autoWA!==false;$('stWaApp').value=DB.waApp||'wa';$('stUpi').value=DB.upi||'';$('stMyMob').value=DB.myMob||'';
+function renderSettings(){$('stShop').value=DB.shop;$('stAutoWA').checked=DB.autoWA!==false;$('stWaPic').checked=DB.waPic!==false;$('stWaApp').value=DB.waApp||'wa';$('stUpi').value=DB.upi||'';$('stMyMob').value=DB.myMob||'';
   $('stLastBk').textContent=DB.lastBackup?'Last backup: '+dShow(ymd(new Date(DB.lastBackup))):'No backup taken yet';
   $('stPinTxt').innerHTML='App PIN lock<br><small class="muted">'+(DB.pinHash?'On':'Off')+'</small>';renderAutoBk()}
 function saveSettings(){const s=$('stShop').value.trim();if(!s)return toast('Enter shop name');
