@@ -1,9 +1,12 @@
 # उधार खाता (UDHAAR-KHATA) — STATE
 
-**Current version:** v2.0.11 (2026-12-28)
+**Current version:** v2.0.12 (2026-12-30)
 **Live:** GitHub Pages → `index.html` (APK: apk-factory WebView isi URL ko kholta hai)
 
 ## Version history
+- **v2.0.12** (2026-12-30) — user request: WhatsApp par aane wali "Pending udhaar list" me har grahak alag square box me; naya APK nahi, data na mite
+  - pendingListText: har grahak WhatsApp quote block (`> ` lines) me — naam (bold), 💰 rakam (bold), 📅 since + 📱 number; grahakon ke beech khali line, isliye har ek alag dibba; neeche 👥 Customers + 🧾 Total pending ka alag dibba. "List to my WhatsApp" aur roz 10 baje ki notification dono me
+  - Sirf web badlav: APK wahi (Pages URL live), data (localStorage/IndexedDB) waise hi
 - **v2.0.11** (2026-12-28) — user report (screenshot): entry screen par "📷 Take photo" / "🖼 From gallery" ka text button ke dibbe se bahar aa raha tha
   - Bill photo dibba ab upar label, neeche do barabar button (column); button ki height fix nahi (min 52px), text ek line me (nowrap, 15px; 340px se chhoti screen par 13px). 360px phone par jagah: button 150px, text+icon ~121px
   - APK v2.0.11 build 70 (apk-factory main, build 69 jaisa hi: roz 10 baje notification + picture rasid + pichhle sab)

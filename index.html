@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* उधार खाता v2.0.11 — रंग ShopSathi वाले: silver mirror + gold mirror */
+/* उधार खाता v2.0.12 — रंग ShopSathi वाले: silver mirror + gold mirror */
 :root{
   --bg:#F6F7F8; --silver:#E9EBEE; --card:#FFFFFF; --line:#E1E4E8; --line2:#D5D9DE;
   --gold:#D9A833; --gold-l:#E8C25A; --gold-d:#8A6516; --gold-dd:#6E4F0E;
@@ -173,7 +173,7 @@ label.f small{font-weight:400;color:var(--muted)}
       <img class="logo" src="icon-192.png" alt="Udhaar Khata">
       <div class="brand">
         <b id="hShop">Ankush Kirana</b>
-        <small>Udhaar Khata · <span id="appVer">v2.0.11</span></small>
+        <small>Udhaar Khata · <span id="appVer">v2.0.12</span></small>
       </div>
       <button class="iconbtn" onclick="hardRefresh()" title="Get latest version">⟳</button>
       <button class="iconbtn" onclick="go('#/settings')" title="Settings">⚙️</button>
@@ -404,14 +404,14 @@ label.f small{font-weight:400;color:var(--muted)}
 
 <script>
 /* ================================================================
-   उधार खाता v2.0.11 — Ankush Kirana
+   उधार खाता v2.0.12 — Ankush Kirana
    Market वाले उधार खाता apps जैसे काम: ग्राहक + सप्लायर खाते,
    आपने दिए / आपको मिले, वसूली की तारीख, WhatsApp/SMS reminder,
    Statement, Report, बिल फ़ोटो, PIN lock, backup. (बोलकर entry हटाई)
    Data: localStorage 'udhaarKhata_v2' (+ फ़ोटो IndexedDB 'uk_photos').
    v1 data ('udhaarKhata_v1') पहली बार अपने-आप v2 में आता है, v1 वैसा ही रहता है।
    ================================================================ */
-const APP_VERSION='v2.0.11';
+const APP_VERSION='v2.0.12';
 const LS2='udhaarKhata_v2', LS1='udhaarKhata_v1';
 const $=id=>document.getElementById(id);
 
@@ -766,8 +766,10 @@ function pendingListText(noDate){
   const tot=arr.reduce((s,p)=>s+bal(p),0);
   let t=`📒 *${DB.shop}* · Pending udhaar list\n${noDate?'':dShow(today())+'\n'}\n`;
   if(!arr.length)return t+'No customer has pending udhaar 🎉';
-  arr.forEach((p,i)=>{const ps=pendingSince(p);t+=`${i+1}. ${p.name} — *${rupee(bal(p))}*${ps?` (since ${dShow(ps)})`:''}${p.mobile?' · '+p.mobile:''}\n`});
-  t+=`\nCustomers: ${arr.length}\n*Total pending: ${rupee(tot)}*`;
+  /* हर ग्राहक अपने अलग डिब्बे में: WhatsApp का quote block (> ), बीच में खाली लाइन से हर डिब्बा अलग */
+  arr.forEach((p,i)=>{const ps=pendingSince(p);t+=`> *${i+1}. ${p.name}*\n> 💰 *${rupee(bal(p))}*\n`;
+    const info=[ps?`📅 since ${dShow(ps)}`:'',p.mobile?`📱 ${p.mobile}`:''].filter(Boolean).join('  ');if(info)t+=`> ${info}\n`;t+='\n'});
+  t+=`> 👥 Customers: ${arr.length}\n> *🧾 Total pending: ${rupee(tot)}*`;
   return t;
 }
 function sendMyList(){
