@@ -1,9 +1,12 @@
 # उधार खाता (UDHAAR-KHATA) — STATE
 
-**Current version:** v2.0.12 (2026-12-30)
+**Current version:** v2.0.13 (2026-12-30)
 **Live:** GitHub Pages → `index.html` (APK: apk-factory WebView isi URL ko kholta hai)
 
 ## Version history
+- **v2.0.13** (2026-12-30) — user request: jis entry me bill upload kiya, uski rakam ke neeche bill dikhe; dabane par poora bill (grahak aur supplier dono); naya APK nahi, data na mite
+  - Khate me photo wali entry ki rakam ke neeche chhoti bill photo (76×64, gold border) + "📷 Bill"; dabao → poora bill bada (scroll), photo ya "🔍 Zoom" dabao to bada/chhota, "✕ Close". Bina bill wali entry pehle jaisi. Purana chhota "📷 bill" chip hataya (photo ab rakam ke neeche)
+  - Photo pehle jaisi IndexedDB uk_photos me (koi naya key/migration nahi); sirf web badlav, APK wahi
 - **v2.0.12** (2026-12-30) — user request: WhatsApp par aane wali "Pending udhaar list" me har grahak alag square box me; naya APK nahi, data na mite
   - pendingListText: har grahak WhatsApp quote block (`> ` lines) me — naam (bold), 💰 rakam (bold), 📅 since + 📱 number; grahakon ke beech khali line, isliye har ek alag dibba; neeche 👥 Customers + 🧾 Total pending ka alag dibba. "List to my WhatsApp" aur roz 10 baje ki notification dono me
   - Sirf web badlav: APK wahi (Pages URL live), data (localStorage/IndexedDB) waise hi
