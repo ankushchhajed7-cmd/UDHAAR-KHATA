@@ -1,9 +1,13 @@
 # उधार खाता (UDHAAR-KHATA) — STATE
 
-**Current version:** v2.0.13 (2026-12-30)
+**Current version:** v2.0.14 (2026-12-31)
 **Live:** GitHub Pages → `index.html` (APK: apk-factory WebView isi URL ko kholta hai)
 
 ## Version history
+- **v2.0.14** (2026-12-31) — user request: entry save hone ke baad bhi bill ka photo lene ka option
+  - Khate me bina bill wali har entry par "📷 Add bill" chip (receipt ke paas) → "📷 Take photo" (seedha camera) / "🖼 From gallery" / Cancel; photo usi entry ke saath IndexedDB uk_photos me save, rakam ke neeche thumbnail aa jata hai
+  - Poora bill kholne par "📷 Change" button (bill badalna); Remove pehle jaisa entry kholkar
+  - Koi naya storage key/migration nahi, entry ki rakam/tareekh nahi badalti; sirf web, APK wahi (camera input pehle se APK me chalta hai)
 - **v2.0.13** (2026-12-30) — user request: jis entry me bill upload kiya, uski rakam ke neeche bill dikhe; dabane par poora bill (grahak aur supplier dono); naya APK nahi, data na mite
   - Khate me photo wali entry ki rakam ke neeche chhoti bill photo (76×64, gold border) + "📷 Bill"; dabao → poora bill bada (scroll), photo ya "🔍 Zoom" dabao to bada/chhota, "✕ Close". Bina bill wali entry pehle jaisi. Purana chhota "📷 bill" chip hataya (photo ab rakam ke neeche)
   - Photo pehle jaisi IndexedDB uk_photos me (koi naya key/migration nahi); sirf web badlav, APK wahi
