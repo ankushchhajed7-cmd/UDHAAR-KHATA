@@ -1,9 +1,15 @@
 # उधार खाता (UDHAAR-KHATA) — STATE
 
-**Current version:** v2.0.14 (2026-12-31)
+**Current version:** v2.0.15 (2027-01-01)
 **Live:** GitHub Pages → `index.html` (APK: apk-factory WebView isi URL ko kholta hai)
 
 ## Version history
+- **v2.0.15** (2027-01-01) — user request: ek hi customer ke 2 number; WhatsApp message dono number par jaye
+  - Account sheet me "2nd mobile number" (optional) + "📇 Pick 2nd number from Contacts" (add aur edit dono me). Naya field p.mobile2; purane customers me nahi hota, koi migration nahi
+  - WhatsApp (reminder, auto receipt, statement, 📢 sabko reminder): pehle number par WhatsApp khulta hai; app par laut-te hi "💬 2nd number" card → Send / Skip (APK me 3 sec me apne-aap). Regular WhatsApp hi (DB.waApp)
+  - Tick reminders queue: har customer ka 1st phir 2nd number, phir agla customer
+  - SMS dono number par ek saath; Call par puchta hai kaunsa number; header, pending list, statement, CSV me dono number; search 2nd number se bhi
+  - Sirf web badlav, APK wahi
 - **v2.0.14** (2026-12-31) — user request: entry save hone ke baad bhi bill ka photo lene ka option
   - Khate me bina bill wali har entry par "📷 Add bill" chip (receipt ke paas) → "📷 Take photo" (seedha camera) / "🖼 From gallery" / Cancel; photo usi entry ke saath IndexedDB uk_photos me save, rakam ke neeche thumbnail aa jata hai
   - Poora bill kholne par "📷 Change" button (bill badalna); Remove pehle jaisa entry kholkar
